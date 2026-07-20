@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Submit Idea – AICTE IDEA Lab | SEC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+<div id="preloader">
+  <div class="loader-content">
+    <div class="loader-circle"></div>
+    <img src="idealab_logo.png" class="loader-logo" alt="Loading..."/>
+  </div>
+</div>
+<div id="cursor-glow"></div><canvas id="particle-canvas"></canvas>
+<div id="sidebar-overlay"></div>
+<aside id="sidebar"><button id="sidebar-close">✕</button><div class="sidebar-brand"><img src="idealab_logo.png"/></div>
+  <nav class="sidebar-nav">
+    <a href="index.html"             class="sb-link"><span class="mi">home</span> Home Page</a>
+    <a href="about.html"             class="sb-link"><span class="mi">menu_book</span> About IDEA Lab</a>
+    <a href="register.html"          class="sb-link"><span class="mi">edit_note</span> Register for Event</a>
+    <a href="projects.html"          class="sb-link"><span class="mi">science</span> Projects</a>
+    <a href="industrial.html"        class="sb-link"><span class="mi">factory</span> Industrial Projects</a>
+    <a href="startups.html"          class="sb-link"><span class="mi">rocket_launch</span> Startup Tie-ups</a>
+    <a href="competitions.html"      class="sb-link"><span class="mi">workspace_premium</span> Competitions</a>
+    <a href="facilities.html"        class="sb-link"><span class="mi">precision_manufacturing</span> Lab Facilities</a>
+    <a href="members.html"           class="sb-link"><span class="mi">group</span> IdeaLab Members</a>
+    <a href="submit.html"            class="sb-link sb-active"><span class="mi">lightbulb</span> Submit Innovation</a>
+    <a href="https://www.saveetha.ac.in" target="_blank" class="sb-link sb-ext"><span class="mi">language</span> Saveetha Engg. College <span class="ext-arrow">↗</span></a>
+  </nav>
+</aside>
+<nav id="navbar">
+  <div class="nav-container">
+    <div class="nav-left">
+      <div class="nav-logos">
+        <img src="sec_logo.png" class="nav-logo" alt="SEC"/>
+        <div class="nav-divider"></div>
+        <img src="aicte_logo.png" class="nav-logo" alt="AICTE"/>
+        <div class="nav-divider"></div>
+        <img src="idealab_logo.png" class="nav-logo" alt="IDEA Lab"/>
+      </div>
+      <div class="nav-brand-text">
+        <span class="nav-title">AICTE IDEA LAB</span>
+        <span class="nav-sub">Saveetha Engineering College</span>
+      </div>
+    </div>
+    <button id="hamburger" class="hamburger" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<section class="page-hero"><div class="container">
+  <a href="index.html" class="back-link">← Home</a>
+  <div class="stag">Submit Innovation</div>
+  <h1 class="stitle page-title">Launch Your <span class="gtxt">Idea</span></h1>
+  <p class="ssub">Fill in the form and our IDEA Lab mentors will reach out within 48 hours.</p>
+</div></section>
+
+<section class="section">
+  <div class="container">
+    <div class="submit-layout">
+      <div class="submit-perks fade-up">
+        <h3>What You Get</h3>
+        <div class="perk"><span class="mi">check_circle</span> Free lab access & equipment</div>
+        <div class="perk"><span class="mi">check_circle</span> Dedicated faculty mentor</div>
+        <div class="perk"><span class="mi">check_circle</span> Seed funding & IP guidance</div>
+        <div class="perk"><span class="mi">check_circle</span> Start-up incubation support</div>
+        <div class="aicte-note"><span class="mi" style="font-size:1.8rem">account_balance</span><div><strong>AICTE Recognised</strong><p>Officially sponsored by All India Council for Technical Education.</p></div></div>
+      </div>
+      <form class="idea-form fade-up" id="idea-form" novalidate>
+        <div class="frow">
+          <div class="fg"><label for="name">Full Name *</label><input type="text" id="name" placeholder="e.g. Arun Kumar" required/><span class="ferr" id="name-error"></span></div>
+          <div class="fg"><label for="email">College Email *</label><input type="email" id="email" placeholder="name@saveetha.ac.in" required/><span class="ferr" id="email-error"></span></div>
+        </div>
+        <div class="frow">
+          <div class="fg"><label for="dept">Department *</label>
+            <select id="dept" required><option value="">Select</option><option>CSE</option><option>ECE</option><option>EEE</option><option>MECH</option><option>CIVIL</option><option>IT</option><option>AIDS</option><option>CSBS</option><option>Other</option></select>
+            <span class="ferr" id="dept-error"></span></div>
+          <div class="fg"><label for="domain">Domain *</label>
+            <select id="domain" required><option value="">Select</option><option>AI</option><option>IoT</option><option>Robotics</option><option>3D Printing</option><option>GreenTech</option><option>HealthTech</option><option>Other</option></select>
+            <span class="ferr" id="domain-error"></span></div>
+        </div>
+        <div class="fg"><label for="idea-title">Idea Title *</label><input type="text" id="idea-title" placeholder="Give your idea a title" required/><span class="ferr" id="idea-title-error"></span></div>
+        <div class="fg"><label for="description">Describe Your Idea *</label><textarea id="description" rows="4" placeholder="What problem does it solve?" required></textarea><span class="ferr" id="description-error"></span><span class="ccount" id="ccount">0 / 500</span></div>
+        <div class="fg"><label>Stage *</label>
+          <div class="stage-opts">
+            <label class="sopt"><input type="radio" name="stage" value="concept"/><span><span class="mi">chat_bubble</span> Concept</span></label>
+            <label class="sopt"><input type="radio" name="stage" value="prototype"/><span><span class="mi">build</span> Prototype</span></label>
+            <label class="sopt"><input type="radio" name="stage" value="mvp"/><span><span class="mi">rocket_launch</span> MVP</span></label>
+            <label class="sopt"><input type="radio" name="stage" value="deployed"/><span><span class="mi">check_circle</span> Deployed</span></label>
+          </div><span class="ferr" id="stage-error"></span>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="sub-btn"><span id="sub-txt"><span class="mi">send</span> Submit My Idea</span><span id="sub-loader" class="loader hidden"></span></button>
+        <div class="form-ok hidden" id="form-ok"><span class="mi" style="font-size:1.6rem">celebration</span><strong>Submitted!</strong><p>Our mentors will contact you within 48 hours.</p></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer id="footer"><div class="container">
+  <div class="foot-logos"><img src="idealab_logo.png" class="flogo"/><img src="sec_logo.png" class="flogo"/><img src="aicte_logo.png" class="flogo"/></div>
+  <p class="foot-copy">© 2025 AICTE IDEA Lab · Saveetha Engineering College.</p>
+</div></footer>
+
+<script src="data.js"></script>
+<script src="common.js"></script>
+<script>
+document.querySelectorAll('.fade-up').forEach(el=>observer.observe(el));
+const desc=document.getElementById('description');
+const cc=document.getElementById('ccount');
+desc.addEventListener('input',()=>{const l=Math.min(desc.value.length,500);cc.textContent=l+' / 500';if(desc.value.length>500)desc.value=desc.value.slice(0,500);});
+
+function showErr(id,m){const e=document.getElementById(id+'-error');if(e){e.textContent=m;e.classList.add('show');}}
+function clrErr(id){const e=document.getElementById(id+'-error');if(e){e.textContent='';e.classList.remove('show');}}
+
+document.getElementById('idea-form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  ['name','email','dept','domain','idea-title','description','stage'].forEach(clrErr);
+  let ok=true;
+  if(!document.getElementById('name').value.trim()){showErr('name','Required');ok=false;}
+  if(!/\S+@\S+\.\S+/.test(document.getElementById('email').value)){showErr('email','Invalid email');ok=false;}
+  if(!document.getElementById('dept').value){showErr('dept','Required');ok=false;}
+  if(!document.getElementById('domain').value){showErr('domain','Required');ok=false;}
+  if(!document.getElementById('idea-title').value.trim()){showErr('idea-title','Required');ok=false;}
+  if(document.getElementById('description').value.trim().length<30){showErr('description','Min 30 chars');ok=false;}
+  if(!document.querySelector('input[name=stage]:checked')){showErr('stage','Required');ok=false;}
+  if(!ok)return;
+  document.getElementById('sub-txt').classList.add('hidden');
+  document.getElementById('sub-loader').classList.remove('hidden');
+  document.getElementById('sub-btn').disabled=true;
+
+  // SAVE DATA
+  const submission = {
+    id: 'idea-' + Date.now(),
+    name: document.getElementById('name').value.trim(),
+    email: document.getElementById('email').value,
+    dept: document.getElementById('dept').value,
+    domain: document.getElementById('domain').value,
+    title: document.getElementById('idea-title').value.trim(),
+    description: document.getElementById('description').value.trim(),
+    stage: document.querySelector('input[name=stage]:checked').value,
+    timestamp: new Date().toLocaleString()
+  };
+
+  // Submit via API (falls back to local storage)
+  await apiSubmitIdea(submission);
+
+  await new Promise(r=>setTimeout(r,1200));
+  document.getElementById('sub-btn').classList.add('hidden');
+  document.getElementById('form-ok').classList.remove('hidden');
+});
+</script>
+</body>
+</html>
+
+

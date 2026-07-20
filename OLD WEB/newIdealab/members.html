@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Members – AICTE IDEA Lab | SEC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+<div id="preloader">
+  <div class="loader-content">
+    <div class="loader-circle"></div>
+    <img src="idealab_logo.png" class="loader-logo" alt="Loading..."/>
+  </div>
+</div>
+<div id="cursor-glow"></div><canvas id="particle-canvas"></canvas>
+<div id="sidebar-overlay"></div>
+<aside id="sidebar"><button id="sidebar-close">✕</button><div class="sidebar-brand"><img src="idealab_logo.png"/></div>
+  <nav class="sidebar-nav">
+    <a href="index.html" class="sb-link"><span class="mi">home</span> Home</a><a href="about.html" class="sb-link"><span class="mi">menu_book</span> About</a>
+    <a href="events-attended.html" class="sb-link"><span class="mi">event</span> Events Attended</a><a href="events-organised.html" class="sb-link"><span class="mi">flag</span> Events Organised</a>
+    <a href="register.html" class="sb-link"><span class="mi">edit_note</span> Register for Event</a>
+    <a href="projects.html" class="sb-link"><span class="mi">science</span> Projects</a><a href="facilities.html" class="sb-link"><span class="mi">precision_manufacturing</span> Facilities</a>
+    <a href="members.html" class="sb-link sb-active"><span class="mi">group</span> IdeaLab Members</a><a href="submit.html" class="sb-link"><span class="mi">lightbulb</span> Submit</a>
+    <a href="https://www.saveetha.ac.in" target="_blank" class="sb-link sb-ext"><span class="mi">language</span> SEC Website <span class="ext-arrow">↗</span></a>
+  </nav>
+</aside>
+<nav id="navbar">
+  <div class="nav-container">
+    <div class="nav-left">
+      <div class="nav-logos">
+        <img src="sec_logo.png" class="nav-logo" alt="SEC"/>
+        <div class="nav-divider"></div>
+        <img src="aicte_logo.png" class="nav-logo" alt="AICTE"/>
+        <div class="nav-divider"></div>
+        <img src="idealab_logo.png" class="nav-logo" alt="IDEA Lab"/>
+      </div>
+      <div class="nav-brand-text">
+        <span class="nav-title">AICTE IDEA LAB</span>
+        <span class="nav-sub">Saveetha Engineering College</span>
+      </div>
+    </div>
+    <button id="hamburger" class="hamburger" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<section class="page-hero"><div class="container">
+  <a href="index.html" class="back-link">← Home</a>
+  <div class="stag">IdeaLab Members</div>
+  <h1 class="stitle page-title">Meet Our <span class="gtxt">Team</span></h1>
+  <p class="ssub">Faculty coordinators and student leads driving innovation at IDEA Lab.</p>
+</div></section>
+
+<section class="section"><div class="container"><div class="team-grid" id="team-grid"></div></div></section>
+
+<footer id="footer"><div class="container">
+  <div class="foot-logos"><img src="idealab_logo.png" class="flogo"/><img src="sec_logo.png" class="flogo"/><img src="aicte_logo.png" class="flogo"/></div>
+  <p class="foot-copy">© 2025 AICTE IDEA Lab · Saveetha Engineering College.</p>
+</div></footer>
+
+<script src="data.js"></script>
+<script src="common.js"></script>
+<script>
+const d = loadData(), g = document.getElementById('team-grid');
+d.members.forEach(m => {
+  const el = document.createElement('div'); el.className = 'tcard fade-up';
+  const avatarContent = m.img 
+    ? `<img src="${m.img}" alt="${m.name}" style="width:100%;height:100%;object-fit:cover;border-radius:12px;"/>` 
+    : `<span class="mi" style="font-size:1.6rem">${m.emoji || 'person'}</span>`;
+  
+  el.innerHTML = `
+    <div class="tavatar" style="background:${m.bg || 'var(--gb)'}">${avatarContent}</div>
+    <h3>${m.name}</h3>
+    <div class="trole">${m.role}</div>
+    <div class="tdept">${m.dept}</div>
+  `;
+  g.appendChild(el); observer.observe(el);
+});
+</script>
+</body>
+</html>
+
+

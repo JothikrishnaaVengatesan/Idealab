@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Gallery | SEC IDEA Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles.css"/>
+  <style>
+    .gal-hero { background: var(--accent); padding: 6rem 2rem; text-align: center; color: #fff; }
+    .gal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 1.5rem; margin-top: -3rem; }
+    .gal-card { position: relative; border-radius: 20px; overflow: hidden; background: #000; aspect-ratio: 4/3; cursor: pointer; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+    .gal-card img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; opacity: 0.9; }
+    .gal-card:hover img { transform: scale(1.1); opacity: 1; }
+    .gal-info { position: absolute; bottom: 0; left: 0; right: 0; padding: 2rem; background: linear-gradient(to top, rgba(0,0,0,0.8), transparent); color: #fff; transform: translateY(20px); opacity: 0; transition: 0.4s; }
+    .gal-card:hover .gal-info { transform: translateY(0); opacity: 1; }
+    .gal-cat { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--accent2); margin-bottom: .25rem; }
+    .gal-title { font-size: 1.2rem; font-weight: 800; }
+    
+    /* Lightbox */
+    .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 1000; display: none; align-items: center; justify-content: center; padding: 2rem; }
+    .lightbox.active { display: flex; }
+    .lb-img { max-width: 90%; max-height: 80vh; border-radius: 10px; box-shadow: 0 0 50px rgba(0,0,0,0.5); }
+    .lb-close { position: absolute; top: 2rem; right: 2rem; color: #fff; cursor: pointer; font-size: 2rem; }
+  </style>
+</head>
+<body>
+<body>
+<div id="preloader">
+  <div class="loader-content">
+    <div class="loader-circle"></div>
+    <img src="idealab_logo.png" class="loader-logo" alt="Loading..."/>
+  </div>
+</div>
+<div id="cursor-glow"></div><canvas id="particle-canvas"></canvas>
+<div id="sidebar-overlay"></div>
+<aside id="sidebar"><button id="sidebar-close">✕</button><div class="sidebar-brand"><img src="idealab_logo.png"/></div>
+  <nav class="sidebar-nav">
+    <a href="index.html" class="sb-link"><span class="mi">home</span> Home</a><a href="about.html" class="sb-link"><span class="mi">menu_book</span> About</a>
+    <a href="events-attended.html" class="sb-link"><span class="mi">event</span> Events Attended</a><a href="events-organised.html" class="sb-link"><span class="mi">flag</span> Events Organised</a>
+    <a href="register.html" class="sb-link"><span class="mi">edit_note</span> Register for Event</a>
+    <a href="projects.html" class="sb-link"><span class="mi">science</span> Projects</a><a href="facilities.html" class="sb-link sb-active"><span class="mi">precision_manufacturing</span> Lab Facilities</a>
+    <a href="members.html" class="sb-link"><span class="mi">group</span> Members</a><a href="submit.html" class="sb-link"><span class="mi">lightbulb</span> Submit</a>
+    <a href="https://www.saveetha.ac.in" target="_blank" class="sb-link sb-ext"><span class="mi">language</span> SEC Website <span class="ext-arrow">↗</span></a>
+  </nav>
+</aside>
+<nav id="navbar">
+  <div class="nav-container">
+    <div class="nav-left">
+      <div class="nav-logos">
+        <img src="sec_logo.png" class="nav-logo" alt="SEC"/>
+        <div class="nav-divider"></div>
+        <img src="aicte_logo.png" class="nav-logo" alt="AICTE"/>
+        <div class="nav-divider"></div>
+        <img src="idealab_logo.png" class="nav-logo" alt="IDEA Lab"/>
+      </div>
+      <div class="nav-brand-text">
+        <span class="nav-title">AICTE IDEA LAB</span>
+        <span class="nav-sub">Saveetha Engineering College</span>
+      </div>
+    </div>
+    <button id="hamburger" class="hamburger" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<section class="page-hero"><div class="container">
+  <a href="index.html" class="back-link">← Home</a>
+  <div class="stag">Gallery</div>
+  <h1 class="stitle page-title">Our <span class="gtxt">Event Images</span></h1>
+  <p class="ssub">State-of-the-art tools available for all students across departments.</p>
+</div></section>
+
+<section class="section"><div class="container"><div class="fac-grid" id="fac-grid"></div></div></section>
+
+
+<section class="section">
+  <div class="container">
+    <div class="gal-grid" id="gallery-grid">
+      <!-- Dynamic images -->
+    </div>
+  </div>
+</section>
+
+<div class="lightbox" id="lightbox">
+  <span class="mi lb-close" onclick="closeLB()">close</span>
+  <img src="" id="lb-img" class="lb-img"/>
+</div>
+
+<section class="gal-hero">
+  <div class="container">
+    <div class="section-hdr" style="color:#fff">
+      <h1 class="stitle" style="color:#fff">Innovation in Action</h1>
+      <p class="ssub" style="color:rgba(255,255,255,0.7)">Capturing moments of creativity, skilling, and breakthrough achievements at SEC IDEA Lab.</p>
+    </div>
+  </div>
+</section>
+ 
+<footer id="footer"><div class="container">
+  <div class="foot-logos"><img src="idealab_logo.png" class="flogo"/><img src="sec_logo.png" class="flogo"/><img src="aicte_logo.png" class="flogo"/></div>
+  <p class="foot-copy">© 2025 AICTE IDEA Lab · Saveetha Engineering College.</p>
+</div></footer>
+<nav id="navbar"></nav>
+<div id="news-ticker"></div>
+
+
+
+<script src="data.js"></script>
+<script src="common.js"></script>
+<script>
+  const d = loadData();
+  const grid = document.getElementById('gallery-grid');
+  
+  d.gallery.forEach(g => {
+    const card = document.createElement('div');
+    card.className = 'gal-card fade-up';
+    card.onclick = () => openLB(g.img);
+    card.innerHTML = `
+      <img src="${g.img}" alt="${g.title}"/>
+      <div class="gal-info">
+        <div class="gal-cat">${g.cat}</div>
+        <div class="gal-title">${g.title}</div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  function openLB(src) {
+    document.getElementById('lb-img').src = src;
+    document.getElementById('lightbox').classList.add('active');
+  }
+  function closeLB() {
+    document.getElementById('lightbox').classList.remove('active');
+  }
+</script>
+</body>
+</html>

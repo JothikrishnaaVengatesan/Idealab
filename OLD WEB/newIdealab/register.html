@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Register for Events – AICTE IDEA Lab | SEC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+<div id="preloader">
+  <div class="loader-content">
+    <div class="loader-circle"></div>
+    <img src="idealab_logo.png" class="loader-logo" alt="Loading..."/>
+  </div>
+</div>
+<div id="cursor-glow"></div><canvas id="particle-canvas"></canvas>
+<div id="sidebar-overlay"></div>
+<aside id="sidebar"><button id="sidebar-close">✕</button><div class="sidebar-brand"><img src="idealab_logo.png"/></div>
+  <nav class="sidebar-nav">
+    <a href="index.html" class="sb-link"><span class="mi">home</span> Home</a><a href="about.html" class="sb-link"><span class="mi">menu_book</span> About</a>
+    <a href="events-attended.html" class="sb-link"><span class="mi">event</span> Events Attended</a><a href="events-organised.html" class="sb-link"><span class="mi">flag</span> Events Organised</a>
+    <a href="register.html" class="sb-link sb-active"><span class="mi">edit_note</span> Register for Event</a>
+    <a href="projects.html" class="sb-link"><span class="mi">science</span> Projects</a><a href="facilities.html" class="sb-link"><span class="mi">precision_manufacturing</span> Facilities</a>
+    <a href="members.html" class="sb-link"><span class="mi">group</span> Members</a><a href="submit.html" class="sb-link"><span class="mi">lightbulb</span> Submit Idea</a>
+    <a href="https://www.saveetha.ac.in" target="_blank" class="sb-link sb-ext"><span class="mi">language</span> SEC Website <span class="ext-arrow">↗</span></a>
+  </nav>
+</aside>
+<nav id="navbar">
+  <div class="nav-container">
+    <div class="nav-left">
+      <div class="nav-logos">
+        <img src="sec_logo.png" class="nav-logo" alt="SEC"/>
+        <div class="nav-divider"></div>
+        <img src="aicte_logo.png" class="nav-logo" alt="AICTE"/>
+        <div class="nav-divider"></div>
+        <img src="idealab_logo.png" class="nav-logo" alt="IDEA Lab"/>
+      </div>
+      <div class="nav-brand-text">
+        <span class="nav-title">AICTE IDEA LAB</span>
+        <span class="nav-sub">Saveetha Engineering College</span>
+      </div>
+    </div>
+    <button id="hamburger" class="hamburger" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<section class="page-hero"><div class="container">
+  <a href="index.html" class="back-link">← Home</a>
+  <div class="stag">Event Registration</div>
+  <h1 class="stitle page-title">Register for <span class="gtxt">Upcoming Events</span></h1>
+  <p class="ssub">Secure your spot in IDEA Lab workshops, FDPs, hackathons, and skilling programmes.</p>
+</div></section>
+
+<section class="section">
+  <div class="container">
+    <div class="reg-layout">
+
+      <!-- UPCOMING EVENTS LIST -->
+      <div class="reg-events fade-up">
+        <h3 class="reg-heading">📅 Upcoming Events</h3>
+        <div class="reg-event-list" id="reg-event-list"></div>
+        <div class="reg-note">
+          <span>ℹ️</span>
+          <p>Select an event above, then fill in the registration form. You will receive a confirmation email within 24 hours.</p>
+        </div>
+      </div>
+
+      <!-- REGISTRATION FORM -->
+      <form class="reg-form fade-up" id="reg-form" novalidate>
+        <h3 class="reg-heading">📝 Registration Form</h3>
+
+        <div class="fg">
+          <label for="reg-event">Select Event *</label>
+          <select id="reg-event" required>
+            <option value="">-- Choose an event --</option>
+          </select>
+          <span class="ferr" id="reg-event-error"></span>
+        </div>
+
+        <div class="frow">
+          <div class="fg"><label for="reg-name">Full Name *</label><input type="text" id="reg-name" placeholder="e.g. Arun Kumar" required/><span class="ferr" id="reg-name-error"></span></div>
+          <div class="fg"><label for="reg-email">College Email *</label><input type="email" id="reg-email" placeholder="name@saveetha.ac.in" required/><span class="ferr" id="reg-email-error"></span></div>
+        </div>
+
+        <div class="frow">
+          <div class="fg"><label for="reg-phone">Phone Number *</label><input type="tel" id="reg-phone" placeholder="+91 98765 43210" required/><span class="ferr" id="reg-phone-error"></span></div>
+          <div class="fg"><label for="reg-dept">Department *</label>
+            <select id="reg-dept" required>
+              <option value="">Select</option><option>CSE</option><option>ECE</option><option>EEE</option><option>MECH</option><option>CIVIL</option><option>IT</option><option>AIDS</option><option>CSBS</option><option>Other</option>
+            </select>
+            <span class="ferr" id="reg-dept-error"></span>
+          </div>
+        </div>
+
+        <div class="frow">
+          <div class="fg"><label for="reg-year">Year of Study *</label>
+            <select id="reg-year" required>
+              <option value="">Select</option><option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option><option>Faculty</option><option>Other</option>
+            </select>
+            <span class="ferr" id="reg-year-error"></span>
+          </div>
+          <div class="fg"><label for="reg-roll">Roll Number *</label><input type="text" id="reg-roll" placeholder="e.g. 312523205001" required/><span class="ferr" id="reg-roll-error"></span></div>
+        </div>
+
+        <div class="fg">
+          <label for="reg-exp">Prior Experience (Optional)</label>
+          <textarea id="reg-exp" rows="3" placeholder="Briefly mention any relevant experience or skills..."></textarea>
+        </div>
+
+        <div class="fg">
+          <label>How did you hear about this event? *</label>
+          <div class="stage-opts">
+            <label class="sopt"><input type="radio" name="reg-source" value="faculty"/><span>👨‍🏫 Faculty</span></label>
+            <label class="sopt"><input type="radio" name="reg-source" value="friends"/><span>👥 Friends</span></label>
+            <label class="sopt"><input type="radio" name="reg-source" value="website"/><span>🌐 Website</span></label>
+            <label class="sopt"><input type="radio" name="reg-source" value="social"/><span>📱 Social Media</span></label>
+            <label class="sopt"><input type="radio" name="reg-source" value="notice"/><span>📋 Notice Board</span></label>
+          </div>
+          <span class="ferr" id="reg-source-error"></span>
+        </div>
+
+        <label class="reg-agree">
+          <input type="checkbox" id="reg-agree-cb"/>
+          <span>I agree to attend the full duration of the event and abide by IDEA Lab guidelines.</span>
+        </label>
+        <span class="ferr" id="reg-agree-error"></span>
+
+        <button type="submit" class="btn btn-primary btn-full" id="reg-btn">
+          <span id="reg-txt">📝 Register Now</span>
+          <span id="reg-loader" class="loader hidden"></span>
+        </button>
+
+        <div class="form-ok hidden" id="reg-ok">
+          <span>🎉</span>
+          <strong>Registration Successful!</strong>
+          <p>A confirmation email will be sent to your registered email within 24 hours. See you at the event!</p>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</section>
+
+<footer id="footer"><div class="container">
+  <div class="foot-logos"><img src="idealab_logo.png" class="flogo"/><img src="sec_logo.png" class="flogo"/><img src="aicte_logo.png" class="flogo"/></div>
+  <p class="foot-copy">© 2025 AICTE IDEA Lab · Saveetha Engineering College.</p>
+</div></footer>
+
+<script src="data.js"></script>
+<script src="common.js"></script>
+<script>
+// Render dynamic event cards & selectors
+function renderRegisterPage(d) {
+  const UPCOMING_EVENTS = d.upcomingEvents || [];
+  const evList = document.getElementById('reg-event-list');
+  const evSelect = document.getElementById('reg-event');
+
+  if (!evList || !evSelect) return;
+
+  const currentSelection = evSelect.value;
+  
+  evList.innerHTML = '';
+  evSelect.innerHTML = '<option value="">-- Choose an event --</option>';
+
+  UPCOMING_EVENTS.forEach(ev => {
+    const pct = Math.round((ev.filled / ev.seats) * 100);
+    const avail = ev.seats - ev.filled;
+    const full = avail <= 0;
+
+    // Card
+    const card = document.createElement('div');
+    card.className = 'reg-ev-card fade-up' + (full ? ' reg-ev-full' : '');
+    card.dataset.id = ev.id;
+    card.innerHTML = `
+      <div class="rec-top">
+        <span class="rec-type">${ev.type}</span>
+        <span class="rec-days">${ev.days}</span>
+      </div>
+      <h4>${ev.title}</h4>
+      <div class="rec-date">📅 ${ev.date}</div>
+      <div class="rec-seats">
+        <div class="rec-bar"><div class="rec-fill" style="width:${pct}%"></div></div>
+        <span>${full ? 'Full' : avail + ' seats left'} · ${ev.filled}/${ev.seats}</span>
+      </div>
+      ${full ? '<div class="rec-full-tag">Registration Closed</div>' : ''}`;
+    evList.appendChild(card);
+    observer.observe(card);
+
+    // Select option
+    if (!full) {
+      const opt = document.createElement('option');
+      opt.value = ev.id;
+      opt.textContent = ev.title + ' (' + ev.date + ')';
+      evSelect.appendChild(opt);
+    }
+
+    // Click to select
+    if (!full) {
+      card.addEventListener('click', () => {
+        evSelect.value = ev.id;
+        document.querySelectorAll('.reg-ev-card').forEach(c => c.classList.remove('rec-selected'));
+        card.classList.add('rec-selected');
+        evSelect.scrollIntoView({ behavior:'smooth', block:'center' });
+      });
+    }
+  });
+
+  // Restore selector and visual highlights if previously selected
+  if (currentSelection) {
+    evSelect.value = currentSelection;
+    const selectedCard = document.querySelector(`.reg-ev-card[data-id="${currentSelection}"]`);
+    if (selectedCard) selectedCard.classList.add('rec-selected');
+  } else {
+    // Handle URL Parameter (Auto-select event) on initial load
+    const urlParams = new URLSearchParams(window.location.search);
+    const eventId = urlParams.get('id');
+    if (eventId) {
+      const targetCard = document.querySelector(`.reg-ev-card[data-id="${eventId}"]`);
+      if (targetCard && !targetCard.classList.contains('reg-ev-full')) {
+        setTimeout(() => {
+          targetCard.click();
+          window.scrollTo({ top: targetCard.offsetTop - 100, behavior: 'smooth' });
+        }, 300);
+      }
+    }
+  }
+
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+}
+
+// Initial Render
+const initialData = loadData();
+renderRegisterPage(initialData);
+
+// Form validation and submit
+function showErr(id,m){ const e=document.getElementById(id+'-error'); if(e){e.textContent=m;e.classList.add('show');} }
+function clrErr(id){ const e=document.getElementById(id+'-error'); if(e){e.textContent='';e.classList.remove('show');} }
+
+document.getElementById('reg-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const fields = ['reg-event','reg-name','reg-email','reg-phone','reg-dept','reg-year','reg-roll','reg-source','reg-agree'];
+  fields.forEach(clrErr);
+
+  let ok = true;
+  if (!document.getElementById('reg-event').value) { showErr('reg-event','Select an event'); ok=false; }
+  if (!document.getElementById('reg-name').value.trim()) { showErr('reg-name','Required'); ok=false; }
+  if (!/\S+@\S+\.\S+/.test(document.getElementById('reg-email').value)) { showErr('reg-email','Invalid email'); ok=false; }
+  if (!/^\+?\d[\d\s-]{8,}$/.test(document.getElementById('reg-phone').value.trim())) { showErr('reg-phone','Invalid phone'); ok=false; }
+  if (!document.getElementById('reg-dept').value) { showErr('reg-dept','Required'); ok=false; }
+  if (!document.getElementById('reg-year').value) { showErr('reg-year','Required'); ok=false; }
+  if (!document.getElementById('reg-roll').value.trim()) { showErr('reg-roll','Required'); ok=false; }
+  if (!document.querySelector('input[name=reg-source]:checked')) { showErr('reg-source','Required'); ok=false; }
+  if (!document.getElementById('reg-agree-cb').checked) { showErr('reg-agree','You must agree'); ok=false; }
+  if (!ok) return;
+
+  const btn = document.getElementById('reg-btn');
+  document.getElementById('reg-txt').classList.add('hidden');
+  document.getElementById('reg-loader').classList.remove('hidden');
+  btn.disabled = true;
+
+  // CONSTRUCT REGISTRATION
+  const registration = {
+    id: 'reg-' + Date.now(),
+    eventId: document.getElementById('reg-event').value,
+    eventName: document.querySelector('#reg-event option:checked').textContent,
+    name: document.getElementById('reg-name').value.trim(),
+    email: document.getElementById('reg-email').value,
+    phone: document.getElementById('reg-phone').value,
+    dept: document.getElementById('reg-dept').value,
+    year: document.getElementById('reg-year').value,
+    roll: document.getElementById('reg-roll').value,
+    source: document.querySelector('input[name=reg-source]:checked').value,
+    timestamp: new Date().toLocaleString()
+  };
+  
+  // Submit via API (falls back to local storage)
+  await apiRegisterForEvent(registration);
+
+  await new Promise(r => setTimeout(r, 1200));
+  btn.classList.add('hidden');
+  document.getElementById('reg-ok').classList.remove('hidden');
+});
+
+// Sync listener to dynamically re-render listings (e.g. seats decrement)
+document.addEventListener('idealab-data-updated', (e) => {
+  console.log('[DOM] Live server event counter synchronized. Re-rendering lists...');
+  renderRegisterPage(e.detail);
+});
+</script>
+</body>
+</html>
+
+

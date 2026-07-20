@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Events Organised – AICTE IDEA Lab | SEC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+<div id="preloader">
+  <div class="loader-content">
+    <div class="loader-circle"></div>
+    <img src="idealab_logo.png" class="loader-logo" alt="Loading..."/>
+  </div>
+</div>
+<div id="cursor-glow"></div><canvas id="particle-canvas"></canvas>
+<div id="sidebar-overlay"></div>
+<aside id="sidebar"><button id="sidebar-close">✕</button><div class="sidebar-brand"><img src="idealab_logo.png"/></div>
+  <nav class="sidebar-nav">
+    <a href="index.html" class="sb-link"><span class="mi">home</span> Home</a><a href="about.html" class="sb-link"><span class="mi">menu_book</span> About</a>
+    <a href="events-attended.html" class="sb-link"><span class="mi">event</span> Events Attended</a><a href="events-organised.html" class="sb-link sb-active"><span class="mi">flag</span> Events Organised</a>
+    <a href="register.html" class="sb-link"><span class="mi">edit_note</span> Register for Event</a>
+    <a href="projects.html" class="sb-link"><span class="mi">science</span> Projects</a><a href="facilities.html" class="sb-link"><span class="mi">precision_manufacturing</span> Facilities</a>
+    <a href="members.html" class="sb-link"><span class="mi">group</span> Members</a><a href="submit.html" class="sb-link"><span class="mi">lightbulb</span> Submit</a>
+    <a href="https://www.saveetha.ac.in" target="_blank" class="sb-link sb-ext"><span class="mi">language</span> SEC Website <span class="ext-arrow">↗</span></a>
+  </nav>
+</aside>
+<nav id="navbar">
+  <div class="nav-container">
+    <div class="nav-left">
+      <div class="nav-logos">
+        <img src="sec_logo.png" class="nav-logo" alt="SEC"/>
+        <div class="nav-divider"></div>
+        <img src="idealab_logo.png" class="nav-logo" alt="IDEA Lab"/>
+        <div class="nav-divider"></div>
+        <img src="aicte_logo.png" class="nav-logo" alt="AICTE"/>
+      </div>
+      <div class="nav-brand-text">
+        <span class="nav-title">AICTE IDEA LAB</span>
+        <span class="nav-sub">Saveetha Engineering College</span>
+      </div>
+    </div>
+    <button id="hamburger" class="hamburger" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<section class="page-hero"><div class="container">
+  <a href="index.html" class="back-link">← Home</a>
+  <div class="stag">Events Organised</div>
+  <h1 class="stitle page-title">Programmes <span class="gtxt">Conducted</span></h1>
+  <p class="ssub">AICTE IDEA Lab STLC Programmes conducted at Saveetha Engineering College.</p>
+</div></section>
+
+<section class="section">
+  <div class="container">
+    <div class="year-badge">Academic Year: 2025–26</div>
+    <div class="table-wrap fade-up">
+      <table class="ptable"><thead><tr><th>S.No</th><th>Programme</th><th>Period</th><th>Resource Persons</th><th>Participants</th></tr></thead>
+      <tbody id="prog-tbody"></tbody></table>
+    </div>
+    <div class="mob-cards" id="mob-cards"></div>
+  </div>
+</section>
+
+<footer id="footer"><div class="container">
+  <div class="foot-logos"><img src="idealab_logo.png" class="flogo"/><img src="sec_logo.png" class="flogo"/><img src="aicte_logo.png" class="flogo"/></div>
+  <p class="foot-copy">© 2025 AICTE IDEA Lab · Saveetha Engineering College.</p>
+</div></footer>
+
+<script src="data.js"></script>
+<script src="common.js"></script>
+<script>
+const d = loadData();
+const tbody = document.getElementById('prog-tbody');
+const mob = document.getElementById('mob-cards');
+d.eventsOrganised.forEach((p,i) => {
+  const sno = p.sno || i+1;
+  const rps = p.rp || [];
+  const rpH = rps.map(r => `<span class="rp-txt"><em>${r.n}</em> – ${r.i}</span>`).join('<br/>');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td class="sno">${sno}</td><td class="pname">${p.name}</td><td class="pperiod">${p.period}</td><td>${rpH}</td><td style="text-align:center"><div class="cbadge">${p.count}</div></td>`;
+  tbody.appendChild(tr);
+  const rpC = rps.map(r => `• <strong>${r.n}</strong> – ${r.i}`).join('<br/>');
+  const mc = document.createElement('div'); mc.className = 'mobc fade-up';
+  mc.innerHTML = `<div class="mobc-hd"><div><div class="mobc-sno">0${sno}</div><div class="mobc-name">${p.name}</div><div class="mobc-period"><span class="mi">event</span> ${p.period}</div></div><div class="mobc-cnt">${p.count}</div></div><div class="mobc-rp">${rpC}</div>`;
+  mob.appendChild(mc); observer.observe(mc);
+});
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
+
+

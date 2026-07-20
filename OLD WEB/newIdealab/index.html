@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>AICTE IDEA Lab | Saveetha Engineering College</title>
+  <meta name="description" content="AICTE Sponsored IDEA Lab at Saveetha Engineering College – Idea Development, Evaluation & Application Lab."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+<div id="preloader">
+  <div class="loader-content">
+    <div class="loader-circle"></div>
+    <img src="idealab_logo.png" class="loader-logo" alt="Loading..."/>
+  </div>
+</div>
+
+<div id="cursor-glow"></div>
+<canvas id="particle-canvas"></canvas>
+
+<!-- SIDEBAR -->
+<div id="sidebar-overlay"></div>
+<aside id="sidebar">
+  <button id="sidebar-close" aria-label="Close menu">✕</button>
+  <div class="sidebar-brand"><img src="idealab_logo.png" alt="IDEA Lab"/></div>
+  <nav class="sidebar-nav">
+    <a href="index.html"             class="sb-link sb-active"><span class="mi">home</span> Home Page</a>
+    <a href="about.html"             class="sb-link"><span class="mi">menu_book</span> About IDEA Lab</a>
+    <a href="events-attended.html"   class="sb-link"><span class="mi">event</span> Events Attended</a>
+    <a href="events-organised.html"  class="sb-link"><span class="mi">flag</span> Events Organised</a>
+    <a href="register.html"          class="sb-link"><span class="mi">edit_note</span> Register for Event</a>
+    <a href="projects.html"          class="sb-link"><span class="mi">science</span> Projects</a>
+    <a href="industrial.html"        class="sb-link"><span class="mi">factory</span> Industrial Projects</a>
+    <a href="startups.html"          class="sb-link"><span class="mi">rocket_launch</span> Startup Tie-ups</a>
+    <a href="competitions.html"      class="sb-link"><span class="mi">workspace_premium</span> Competitions</a>
+    <a href="facilities.html"        class="sb-link"><span class="mi">precision_manufacturing</span> Lab Facilities</a>
+    <a href="members.html"           class="sb-link"><span class="mi">group</span> IdeaLab Members</a>
+    <a href="submit.html"            class="sb-link"><span class="mi">lightbulb</span> Submit Innovation</a>
+    <a href="https://www.saveetha.ac.in" target="_blank" class="sb-link sb-ext"><span class="mi">language</span> Saveetha Engg. College <span class="ext-arrow">↗</span></a>
+  </nav>
+</aside>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="nav-container">
+    <div class="nav-left">
+      <div class="nav-logos">
+        <img src="sec_logo.png" class="nav-logo" alt="SEC"/>
+        <div class="nav-divider"></div>
+        <img src="aicte_logo.png" class="nav-logo" alt="AICTE"/>
+        <div class="nav-divider"></div>
+        <img src="idealab_logo.png" class="nav-logo" alt="IDEA Lab"/>
+      </div>
+      <div class="nav-brand-text">
+        <span class="nav-title">AICTE IDEA LAB</span>
+        <span class="nav-sub">Saveetha Engineering College</span>
+      </div>
+    </div>
+    <button id="hamburger" class="hamburger" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<!-- NEWS TICKER -->
+<div id="news-ticker">
+  <div class="ticker-label">LATEST UPDATES</div>
+  <div class="ticker-content">
+    <marquee behavior="scroll" direction="left" onmouseover="this.stop();" onmouseout="this.start();">
+      🚀 <a href="register.html?id=ue1">Registration open for FDP on 3D Printing (14-18 June)</a> · 🏆 <a href="projects.html">AgroVision AI wins Best Project 2023</a> · 📅 <a href="register.html?id=ue3">Upcoming IoT Bootcamp in January 2026</a> · 💡 <a href="submit.html">Submit your innovation ideas today!</a>
+    </marquee>
+  </div>
+</div>
+
+<!-- HERO SLIDER SECTION -->
+<section id="hero-ads">
+  <div class="hero-slider-wrap">
+    <div class="ads-viewport">
+      <div class="poster-slider" id="hero-poster-slider">
+        <!-- Dynamic posters from data.js -->
+      </div>
+    </div>
+    
+    <!-- FLOATING BRAND OVERLAY -->
+    <div class="floating-brand">
+      <div class="fb-inner">
+        <span class="fb-tag">AICTE Sponsored</span>
+        <h1 class="fb-title">IDEA LAB</h1>
+      </div>
+    </div>
+
+    <div class="slider-nav">
+      <button class="snav-btn prev" onclick="prevHeroSlide()">❮</button>
+      <button class="snav-btn next" onclick="nextHeroSlide()">❯</button>
+    </div>
+    <div class="slider-dots" id="hero-slider-dots"></div>
+  </div>
+</section>
+
+<!-- METRICS DASHBOARD -->
+<section class="section metrics-section" id="metrics">
+  <div class="container">
+    <div class="dash-grid" id="dash-grid">
+      <a href="register.html" class="dash-card dc-purple fade-up" id="dc-organised">
+        <div class="dc-icon-wrap"><span class="mi" style="font-size:2rem">flag</span></div>
+        <span class="dc-num" data-target="0">0</span>
+        <span class="dc-label">Events Organised</span>
+      </a>
+      <a href="register.html" class="dash-card dc-blue fade-up" id="dc-attended">
+        <div class="dc-icon-wrap"><span class="mi" style="font-size:2rem">event</span></div>
+        <span class="dc-num" data-target="4">0</span>
+        <span class="dc-label">Events Attended</span>
+      </a>
+      <a href="projects.html" class="dash-card dc-green fade-up" id="dc-completed">
+        <div class="dc-icon-wrap"><span class="mi" style="font-size:2rem">check_circle</span></div>
+        <span class="dc-num" data-target="4">0</span>
+        <span class="dc-label">Projects Completed</span>
+      </a>
+      <a href="projects.html" class="dash-card dc-orange fade-up" id="dc-ongoing">
+        <div class="dc-icon-wrap"><span class="mi" style="font-size:2rem">sync</span></div>
+        <span class="dc-num" data-target="2">0</span>
+        <span class="dc-label">Projects Ongoing</span>
+      </a>
+    </div>
+
+    <!-- QUICK NAV -->
+    <div class="quick-row">
+      <a href="about.html"     class="qlink" id="ql-about"><span class="mi">menu_book</span> About</a>
+      <a href="facilities.html" class="qlink" id="ql-fac"><span class="mi">precision_manufacturing</span> Facilities</a>
+      <a href="members.html"   class="qlink" id="ql-mem"><span class="mi">group</span> Members</a>
+      <a href="submit.html"    class="qlink" id="ql-sub"><span class="mi">lightbulb</span> Submit Idea</a>
+    </div>
+  </div>
+</section>
+
+<!-- ADVERTISING SECTION: UPCOMING EVENTS -->
+<section class="section section-dark" id="upcoming-ads">
+  <div class="container">
+    <div class="section-hdr fade-up">
+      <span class="stag">Latest Opportunities</span>
+      <h2 class="stitle">Upcoming Events & Registrations</h2>
+      <p class="ssub">Join our skill-building programs and workshops to turn your ideas into reality.</p>
+    </div>
+    <div class="slider-wrap fade-up">
+      <div class="poster-slider" id="event-slider">
+        <!-- Dynamic posters from data.js -->
+      </div>
+      <div class="slider-dots" id="slider-dots">
+        <!-- Dynamic dots -->
+      </div>
+    </div>
+    <div style="text-align: center; margin-top: 3rem;">
+      <a href="register.html" class="btn btn-primary">View All Events</a>
+    </div>
+  </div>
+</section>
+
+<!-- ADVERTISING SECTION: FEATURED PROJECTS -->
+<section class="section" id="featured-projects">
+  <div class="container">
+    <div class="section-hdr fade-up">
+      <span class="stag">Innovation Gallery</span>
+      <h2 class="stitle">Featured Projects</h2>
+      <p class="ssub">Explore the groundbreaking innovations developed by our students and faculty.</p>
+    </div>
+    <div class="proj-grid" id="featured-projects-list">
+      <!-- Dynamic content from data.js -->
+    </div>
+    <div style="text-align: center; margin-top: 3rem;">
+      <a href="projects.html" class="btn btn-primary">View More Projects</a>
+    </div>
+  </div>
+</section>
+
+<!-- ECOSYSTEM SECTION: STARTUPS & INDUSTRY -->
+<section class="section section-dark" id="ecosystem">
+  <div class="container">
+    <div class="section-hdr fade-up">
+      <span class="stag">Collaborative Ecosystem</span>
+      <h2 class="stitle">Startups & Industrial Tie-ups</h2>
+      <p class="ssub">Bridging the gap between academic innovation and commercial reality.</p>
+    </div>
+    <div class="obj-grid">
+      <a href="startups.html" class="obj-card fade-up">
+        <div class="dc-icon-wrap" style="background: var(--accent); color: #fff;"><span class="mi">rocket_launch</span></div>
+        <h3>Startup Tie-ups</h3>
+        <p>Incubating student ventures and providing market connectivity for early-stage startups.</p>
+        <span class="btn qlink" style="margin-top: 1rem; border-radius: 20px; font-size: .7rem;">Learn More</span>
+      </a>
+      <a href="industrial.html" class="obj-card fade-up">
+        <div class="dc-icon-wrap" style="background: var(--accent2); color: #fff;"><span class="mi">factory</span></div>
+        <h3>Industrial Projects</h3>
+        <p>Solving real-world challenges through consultancy and collaborative R&D with industry leaders.</p>
+        <span class="btn qlink" style="margin-top: 1rem; border-radius: 20px; font-size: .7rem;">Learn More</span>
+      </a>
+      <a href="competitions.html" class="obj-card fade-up">
+        <div class="dc-icon-wrap" style="background: var(--accent3); color: #fff;"><span class="mi">workspace_premium</span></div>
+        <h3>Competitions</h3>
+        <p>Winning at national and international hackathons, showcasing SEC's technical prowess.</p>
+        <span class="btn qlink" style="margin-top: 1rem; border-radius: 20px; font-size: .7rem;">Learn More</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- LAB GALLERY SNEAK PEEK -->
+<section class="section section-dark" id="lab-gallery">
+  <div class="container">
+    <div class="section-hdr fade-up">
+      <span class="stag" style="background: rgba(255,255,255,0.1); color: #fff; border-color: rgba(255,255,255,0.2);">Gallery</span>
+      <h2 class="stitle" style="color: #fff;">Moments from IDEA Lab</h2>
+      <p class="ssub" style="color: rgba(255,255,255,0.7);">A glimpse into our skilling programs, innovation expos, and facility highlights.</p>
+    </div>
+    <div class="gal-preview-grid" id="gal-preview">
+      <!-- Dynamic gallery preview -->
+    </div>
+    <div style="text-align: center; margin-top: 3rem;">
+      <a href="gallery.html" class="btn btn-primary" style="background: #fff; color: var(--accent);">View Full Gallery</a>
+    </div>
+  </div>
+</section>
+
+<!-- PARTNERS & SPONSORS -->
+<section class="section" id="partners">
+  <div class="container">
+    <div class="section-hdr fade-up">
+      <span class="stag">Ecosystem Partners</span>
+      <h2 class="stitle">Collaborating for Excellence</h2>
+      <p class="ssub">Our mission is supported by leading government bodies and industry giants.</p>
+    </div>
+    <div class="foot-logos" style="transition: 0.3s;">
+      <img src="aicte_logo.png" alt="AICTE" class="flogo" style="height: 60px;"/>
+      <div style="font-size: 2rem; font-weight: 800; color: var(--gb);">×</div>
+      <img src="sec_logo.png" alt="SEC" class="flogo" style="height: 60px;"/>
+    </div>
+  </div>
+</section>
+
+<!-- CTA SECTION -->
+<section class="section" id="join-us">
+  <div class="container">
+    <div class="join-container fade-up">
+      <div class="join-grid">
+        <div class="join-content">
+          <span class="stag" style="background: rgba(255,255,255,0.1); color: #fff; border-color: rgba(255,255,255,0.2);">Membership</span>
+          <h2>Are you interested to be a part of our <span style="color: var(--accent3);">IDEA Lab</span>?</h2>
+          <p>Join a community of innovators, builders, and dreamers. Get access to world-class facilities and expert mentorship.</p>
+          <ul class="mlist" style="background: none; border: none; padding: 0;">
+            <li style="background: rgba(255,255,255,0.05); color: #fff;"><div class="mdot" style="background: #fff;"></div> Access to high-end prototyping tools</li>
+            <li style="background: rgba(255,255,255,0.05); color: #fff;"><div class="mdot" style="background: #fff;"></div> Industry-recognised skilling programs</li>
+            <li style="background: rgba(255,255,255,0.05); color: #fff;"><div class="mdot" style="background: #fff;"></div> Exclusive hackathons and competitions</li>
+          </ul>
+        </div>
+        <div class="join-form">
+          <form id="membership-form">
+            <div class="fg"><label>Full Name</label><input type="text" placeholder="Your Name" required/></div>
+            <div class="frow">
+              <div class="fg"><label>Email</label><input type="email" placeholder="email@saveetha.ac.in" required/></div>
+              <div class="fg"><label>Department</label><input type="text" placeholder="e.g. CSE" required/></div>
+            </div>
+            <div class="fg"><label>Why do you want to join?</label><textarea rows="3" placeholder="Tell us about your interests..."></textarea></div>
+            <button type="submit" class="btn btn-primary">Send Inquiry</button>
+          </form>
+          <div id="join-ok" class="form-ok hidden">
+            <span>✨</span>
+            <strong>Inquiry Sent!</strong>
+            <p>Our team will contact you soon for the next steps.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT COORDINATOR SECTION -->
+<section class="section section-dark" id="coordinator">
+  <div class="container">
+    <div class="join-container fade-up" style="background: linear-gradient(135deg, #2c4a8a, #3d6bb5);">
+      <div class="join-grid">
+        <div class="join-content">
+          <span class="stag" style="background: rgba(255,255,255,0.1); color: #fff; border-color: rgba(255,255,255,0.2);">Connect</span>
+          <h2>Contact the <span style="color: #fff; border-bottom: 3px solid #fff;">Coordinator</span></h2>
+          <p>Have specific queries regarding collaborations, industrial visits, or lab facilities? Reach out to our lead mentor.</p>
+          <div class="aicte-note" style="background: rgba(255,255,255,0.1); border: none; color: #fff;">
+            <span class="mi" style="font-size: 3rem;">person</span>
+            <div>
+              <strong id="coord-display-name">Dr. G. Manimaran</strong>
+              <p id="coord-display-title" style="color: rgba(255,255,255,0.8); margin: 0;">Asso. Dean Transdisciplinary Studies / IDEA Lab Coordinator</p>
+            </div>
+          </div>
+        </div>
+        <div class="join-form" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); backdrop-filter: blur(10px); color: #fff;">
+          <h3 style="margin-bottom: 1.5rem;">Direct Inquiry</h3>
+          <form id="coordinator-form">
+            <div class="fg"><label style="color: rgba(255,255,255,0.7);">Subject</label><input type="text" placeholder="e.g. Industrial Collaboration" style="background: rgba(255,255,255,0.1); color: #fff; border-color: rgba(255,255,255,0.2);" required/></div>
+            <div class="fg"><label style="color: rgba(255,255,255,0.7);">Message</label><textarea rows="4" placeholder="How can we help you?" style="background: rgba(255,255,255,0.1); color: #fff; border-color: rgba(255,255,255,0.2);" required></textarea></div>
+            <button type="submit" class="btn btn-primary" style="background: #fff; color: var(--accent);">Send Message</button>
+          </form>
+          <div id="coord-ok" class="form-ok hidden" style="background: rgba(255,255,255,0.1);">
+            <span style="color: #fff;">✉️</span>
+            <strong style="color: #fff;">Message Sent!</strong>
+            <p style="color: rgba(255,255,255,0.8);">We will get back to you shortly.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="footer">
+  <div class="container">
+    <div class="foot-logos">
+      <img src="idealab_logo.png" alt="IDEA Lab" class="flogo"/>
+      <img src="sec_logo.png" alt="SEC" class="flogo"/>
+      <img src="aicte_logo.png" alt="AICTE" class="flogo"/>
+    </div>
+    <div class="foot-contact">
+      <span><span class="mi">location_on</span> Saveetha Engineering College, Thandalam, Chennai – 602 105</span>
+      <span><span class="mi">email</span> idealab@saveetha.ac.in</span>
+      <span><span class="mi">call</span> +91 44 2680 1999</span>
+    </div>
+    <p class="foot-copy">© 2025 AICTE IDEA Lab · Saveetha Engineering College. All rights reserved.</p>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="common.js"></script>
+<script>
+// Global variables for hero slider
+let currentHeroSlide = 0;
+let heroSliderData = [];
+let heroSlideInterval = null;
+
+function goToHeroSlide(n) {
+  const heroSlider = document.getElementById('hero-poster-slider');
+  if (!heroSlider) return;
+  currentHeroSlide = n;
+  heroSlider.style.transform = `translateX(-${n * 100}%)`;
+  document.querySelectorAll('#hero-slider-dots .s-dot').forEach((d, i) => d.classList.toggle('active', i === n));
+}
+
+function nextHeroSlide() {
+  if (heroSliderData.length === 0) return;
+  currentHeroSlide = (currentHeroSlide + 1) % heroSliderData.length;
+  goToHeroSlide(currentHeroSlide);
+}
+
+function prevHeroSlide() {
+  if (heroSliderData.length === 0) return;
+  currentHeroSlide = (currentHeroSlide - 1 + heroSliderData.length) % heroSliderData.length;
+  goToHeroSlide(currentHeroSlide);
+}
+
+// Function to render all dynamic items on the index page
+function renderIndexPage(d) {
+  const s = d.settings || {
+    siteName: "AICTE IDEA LAB",
+    collegeName: "Saveetha Engineering College",
+    collegeUrl: "https://www.saveetha.ac.in",
+    heroTagline: "AICTE Sponsored",
+    heroTitle: "IDEA LAB",
+    coordinatorName: "Dr. G. Manimaran",
+    coordinatorTitle: "Asso. Dean Transdisciplinary Studies / IDEA Lab Coordinator",
+    coordinatorEmail: "idealab@saveetha.ac.in",
+    coordinatorPhone: "+91 44 2680 1999",
+    location: "Saveetha Engineering College, Thandalam, Chennai – 602 105"
+  };
+
+  // Render Site-wide Configuration details
+  const fbTag = document.querySelector('.floating-brand .fb-tag');
+  const fbTitle = document.querySelector('.floating-brand .fb-title');
+  if (fbTag) fbTag.textContent = s.heroTagline;
+  if (fbTitle) fbTitle.textContent = s.heroTitle;
+
+  const coordName = document.getElementById('coord-display-name');
+  const coordTitle = document.getElementById('coord-display-title');
+  if (coordName) coordName.textContent = s.coordinatorName;
+  if (coordTitle) coordTitle.textContent = s.coordinatorTitle;
+
+  // 1. Set dashboard counts from live data
+  const organisedNum = document.querySelector('#dc-organised .dc-num');
+  const attendedNum = document.querySelector('#dc-attended .dc-num');
+  const completedNum = document.querySelector('#dc-completed .dc-num');
+  const ongoingNum = document.querySelector('#dc-ongoing .dc-num');
+
+  if (organisedNum) organisedNum.dataset.target = d.eventsOrganised.length;
+  if (attendedNum) attendedNum.dataset.target = d.eventsAttended.length;
+  if (completedNum) completedNum.dataset.target = d.projectsCompleted.length;
+  if (ongoingNum) ongoingNum.dataset.target = d.projectsOngoing.length;
+
+  // Trigger metrics count animation
+  document.querySelectorAll('.dc-num').forEach(el => {
+    animCount(el);
+  });
+
+  // 2. Render Hero Ads Slider
+  const heroSlider = document.getElementById('hero-poster-slider');
+  const heroDotsCont = document.getElementById('hero-slider-dots');
+  if (heroSlider && heroDotsCont) {
+    heroSlider.innerHTML = '';
+    heroDotsCont.innerHTML = '';
+    heroSliderData = d.upcomingEvents || [];
+    
+    heroSliderData.forEach((ev, idx) => {
+      const slide = document.createElement('div');
+      slide.className = 'poster-slide';
+      slide.onclick = () => window.location.href = `register.html?id=${ev.id}`;
+      slide.innerHTML = `<img src="${ev.poster}" alt="${ev.title}"/>`;
+      heroSlider.appendChild(slide);
+
+      const dot = document.createElement('div');
+      dot.className = 's-dot' + (idx === 0 ? ' active' : '');
+      dot.onclick = () => goToHeroSlide(idx);
+      heroDotsCont.appendChild(dot);
+    });
+
+    // Reset slide position
+    goToHeroSlide(0);
+
+    // Setup autoplay interval
+    if (heroSlideInterval) clearInterval(heroSlideInterval);
+    heroSlideInterval = setInterval(nextHeroSlide, 5000);
+    heroSlider.onmouseover = () => clearInterval(heroSlideInterval);
+    heroSlider.onmouseout = () => {
+      clearInterval(heroSlideInterval);
+      heroSlideInterval = setInterval(nextHeroSlide, 5000);
+    };
+  }
+
+  // 3. Render Featured Projects
+  const projCont = document.getElementById('featured-projects-list');
+  if (projCont && d.projectsCompleted) {
+    projCont.innerHTML = '';
+    d.projectsCompleted.slice(0, 3).forEach(p => {
+      const card = document.createElement('div');
+      card.className = 'pcard fade-up';
+      card.innerHTML = `
+        <div class="pcard-img"><span class="mi">${p.emoji}</span></div>
+        <div class="pcard-body">
+          <span class="ptag">${p.tag}</span>
+          <h3>${p.title}</h3>
+          <p>${p.desc}</p>
+          <div class="pmeta">
+            <span class="paward"><span class="mi" style="font-size:.9rem">workspace_premium</span> ${p.award}</span>
+          </div>
+        </div>
+      `;
+      projCont.appendChild(card);
+      observer.observe(card);
+    });
+  }
+
+  // 4. Render Gallery Preview
+  const galCont = document.getElementById('gal-preview');
+  if (galCont && d.gallery) {
+    galCont.innerHTML = '';
+    d.gallery.slice(0, 3).forEach(g => {
+      const card = document.createElement('div');
+      card.className = 'gp-card fade-up';
+      card.innerHTML = `
+        <img src="${g.img}" alt="${g.title}"/>
+        <div class="gp-info">
+          <span class="gp-cat">${g.cat}</span>
+          <h4>${g.title}</h4>
+        </div>
+      `;
+      galCont.appendChild(card);
+      observer.observe(card);
+    });
+  }
+
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+}
+
+// Initial Render
+const initialData = loadData();
+renderIndexPage(initialData);
+
+// Setup IntersectionObservers for counters
+document.querySelectorAll('.dc-num').forEach(el => {
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting){ animCount(e.target); io.unobserve(e.target); }});
+  },{threshold:0.3});
+  io.observe(el);
+});
+
+// Membership Form Logic
+document.getElementById('membership-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = e.target.querySelector('button');
+  const emailInput = e.target.querySelector('input[type="email"]');
+  const nameInput = e.target.querySelector('input[type="text"]');
+  const deptInput = e.target.querySelectorAll('input')[1];
+  const whyText = e.target.querySelector('textarea');
+  
+  btn.textContent = 'Sending...';
+  btn.disabled = true;
+
+  const inquiry = {
+    id: 'inq-' + Date.now(),
+    type: 'Membership',
+    name: nameInput ? nameInput.value.trim() : '',
+    email: emailInput ? emailInput.value : '',
+    dept: deptInput ? deptInput.value.trim() : '',
+    message: whyText ? whyText.value.trim() : '',
+    timestamp: new Date().toLocaleString()
+  };
+
+  await apiSubmitInquiry(inquiry);
+
+  await new Promise(r => setTimeout(r, 1200));
+  e.target.classList.add('hidden');
+  document.getElementById('join-ok').classList.remove('hidden');
+});
+
+// Coordinator Form Logic
+document.getElementById('coordinator-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = e.target.querySelector('button');
+  const subjectInput = e.target.querySelector('input');
+  const msgText = e.target.querySelector('textarea');
+  
+  btn.textContent = 'Sending...';
+  btn.disabled = true;
+
+  const inquiry = {
+    id: 'inq-' + Date.now(),
+    type: 'Coordinator Inquiry',
+    subject: subjectInput ? subjectInput.value.trim() : '',
+    message: msgText ? msgText.value.trim() : '',
+    timestamp: new Date().toLocaleString()
+  };
+
+  await apiSubmitInquiry(inquiry);
+
+  await new Promise(r => setTimeout(r, 1200));
+  e.target.classList.add('hidden');
+  document.getElementById('coord-ok').classList.remove('hidden');
+});
+
+// Synchronize with server and re-render
+document.addEventListener('idealab-data-updated', (e) => {
+  console.log('[DOM] Home page data synchronized. Performing dynamic DOM update...');
+  renderIndexPage(e.detail);
+});
+</script>
+</body>
+</html>
+
