@@ -67,15 +67,50 @@ export default function Hero() {
               id="hero-poster-slider"
               style={{ transform: `translateX(-${currentSlide * 100}%)`, display: 'flex', height: '100%', transition: 'transform 0.6s cubic-bezier(0.4, 0, 0.2, 1)' }}
             >
-              {slides.map((slide: any) => (
-                <div key={slide.id} className="poster-slide" style={{ minWidth: '100%', height: '100%' }}>
-                  <img 
-                    src={slide.image_url || slide.poster || 'https://images.unsplash.com/photo-1517048676732-d65bc937f952?q=80&w=2070'} 
-                    alt={slide.title || 'Event'} 
-                    style={{ width: '100%', height: '100%', objectFit: 'contain', background: '#000' }}
-                  />
-                </div>
-              ))}
+              {slides.map((slide: any) => {
+                const imgUrl = slide.image_url || slide.poster || 'https://images.unsplash.com/photo-1517048676732-d65bc937f952?q=80&w=2070';
+                return (
+                  <div 
+                    key={slide.id} 
+                    className="poster-slide" 
+                    style={{ 
+                      minWidth: '100%', 
+                      height: '100%', 
+                      position: 'relative', 
+                      overflow: 'hidden',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                  >
+                    {/* Blurred background cover */}
+                    <div 
+                      style={{
+                        position: 'absolute',
+                        inset: '-20px',
+                        backgroundImage: `url(${imgUrl})`,
+                        backgroundSize: 'cover',
+                        backgroundPosition: 'center',
+                        filter: 'blur(20px) brightness(0.4)',
+                        zIndex: 1,
+                        transform: 'scale(1.05)'
+                      }}
+                    />
+                    {/* Centered foreground image */}
+                    <img 
+                      src={imgUrl} 
+                      alt={slide.title || 'Event'} 
+                      style={{ 
+                        position: 'relative',
+                        zIndex: 2,
+                        width: '100%', 
+                        height: '100%', 
+                        objectFit: 'contain'
+                      }}
+                    />
+                  </div>
+                );
+              })}
             </div>
           </div>
           
