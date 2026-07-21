@@ -407,7 +407,9 @@ img{max-width:100%;display:block}
   .nav-logos{gap:.5rem}
   .nav-logo{height:32px}
   .nav-divider{display:none}
-  .nav-brand-text{display:none}
+  .nav-brand-text{display:flex}
+  .nav-title{font-size:.78rem;letter-spacing:.2px;white-space:nowrap}
+  .nav-sub{display:none}
 
   /* News ticker */
   #news-ticker{top:56px;font-size:.78rem}
