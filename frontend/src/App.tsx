@@ -3,6 +3,7 @@ import HomePage from '@/pages/public/HomePage'
 import AboutPage from '@/pages/public/AboutPage'
 import GalleryPage from '@/pages/public/GalleryPage'
 import EventsPage from '@/pages/public/EventsPage'
+import EventDetailPage from '@/pages/public/EventDetailPage'
 import EventsAttendedPage from '@/pages/public/EventsAttendedPage'
 import EventsOrganisedPage from '@/pages/public/EventsOrganisedPage'
 import RegisterPage from '@/pages/public/RegisterPage'
@@ -39,6 +40,7 @@ export default function App() {
       <Route path="/about" element={<PublicLayout><AboutPage /></PublicLayout>} />
       <Route path="/gallery" element={<PublicLayout><GalleryPage /></PublicLayout>} />
       <Route path="/events" element={<PublicLayout><EventsPage /></PublicLayout>} />
+      <Route path="/events/:id" element={<PublicLayout><EventDetailPage /></PublicLayout>} />
       <Route path="/events-attended" element={<PublicLayout><EventsAttendedPage /></PublicLayout>} />
       <Route path="/events-organised" element={<PublicLayout><EventsOrganisedPage /></PublicLayout>} />
       <Route path="/register" element={<PublicLayout><RegisterPage /></PublicLayout>} />

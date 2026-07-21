@@ -23,8 +23,9 @@ export default function InnovationForm() {
       await publicApi.submitInnovation(form)
       setSubmitted(true)
       toast.success('Innovation submitted successfully!')
-    } catch {
-      toast.error('Failed to submit. Please try again.')
+    } catch (err: any) {
+      console.error('Innovation submit error:', err)
+      toast.error(err?.message || 'Failed to submit. Please try again.')
     } finally {
       setLoading(false)
     }
