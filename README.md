@@ -48,6 +48,4 @@ idealab/
 └── README.md
 ```
 
-## Default Credentials
 
-- **Super Admin**: admin@idealab.saveetha.ac.in / Admin@123
