@@ -3,12 +3,25 @@ import { adminApi } from '@/api/admin.api'
 import { toast } from 'sonner'
 import { Plus, Pencil, Trash2, Search, GripVertical } from 'lucide-react'
 import { useState, useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom'
 
 export default function ProjectsManagerPage() {
   const qc = useQueryClient()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [search, setSearch] = useState('')
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [editingProject, setEditingProject] = useState<any>(null)
+
+  useEffect(() => {
+    if (searchParams.get('action') === 'add') {
+      setEditingProject(null)
+      setIsModalOpen(true)
+      setSearchParams(params => {
+        params.delete('action')
+        return params
+      }, { replace: true })
+    }
+  }, [searchParams, setSearchParams])
 
   const { data, isLoading } = useQuery({ queryKey: ['admin-projects', search], queryFn: () => adminApi.getProjects({ search, limit: 50 }) })
   const projects = data?.data?.data || []

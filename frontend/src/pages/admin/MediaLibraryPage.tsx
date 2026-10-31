@@ -1,13 +1,26 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { adminApi } from '@/api/admin.api'
 import { toast } from 'sonner'
-import { Upload, Trash2, Image as ImageIcon } from 'lucide-react'
-import { useRef } from 'react'
+import { Plus, Upload, Trash2, Image as ImageIcon } from 'lucide-react'
+import { useRef, useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom'
 
 export default function MediaLibraryPage() {
   const qc = useQueryClient()
   const fileRef = useRef<HTMLInputElement>(null)
+  const [searchParams, setSearchParams] = useSearchParams()
   const { data, isLoading } = useQuery({ queryKey: ['admin-media'], queryFn: () => adminApi.getMedia({ limit: 60 }) })
+
+  useEffect(() => {
+    if (searchParams.get('action') === 'add') {
+      fileRef.current?.click()
+      setSearchParams(params => {
+        params.delete('action')
+        return params
+      }, { replace: true })
+    }
+  }, [searchParams, setSearchParams])
+
   const uploadMut = useMutation({
     mutationFn: (file: File) => { const fd = new FormData(); fd.append('file', file); return adminApi.uploadMedia(fd) },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin-media'] }); toast.success('File uploaded') },
@@ -22,7 +35,9 @@ export default function MediaLibraryPage() {
         <h1 className="text-2xl font-bold font-display">Media Library</h1>
         <div>
           <input ref={fileRef} type="file" className="hidden" accept="image/*,.pdf,.mp4" onChange={e => { if (e.target.files?.[0]) uploadMut.mutate(e.target.files[0]) }} />
-          <button onClick={() => fileRef.current?.click()} className="btn-primary text-sm flex items-center gap-2"><Upload className="w-4 h-4" /> Upload File</button>
+          <button onClick={() => fileRef.current?.click()} className="btn-primary text-sm flex items-center gap-2">
+            <Plus className="w-4 h-4" /> Add / Upload Media
+          </button>
         </div>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">

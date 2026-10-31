@@ -3,11 +3,24 @@ import { adminApi } from '@/api/admin.api'
 import { toast } from 'sonner'
 import { Plus, Trash2, ToggleLeft, ToggleRight, Pencil, GripVertical } from 'lucide-react'
 import { useState, useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom'
 
 export default function AdsManagerPage() {
   const qc = useQueryClient()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [editingAd, setEditingAd] = useState<any>(null)
+
+  useEffect(() => {
+    if (searchParams.get('action') === 'add') {
+      setEditingAd(null)
+      setIsModalOpen(true)
+      setSearchParams(params => {
+        params.delete('action')
+        return params
+      }, { replace: true })
+    }
+  }, [searchParams, setSearchParams])
 
   const { data, isLoading } = useQuery({ queryKey: ['admin-ads'], queryFn: () => adminApi.getAds({ limit: 50 }) })
   const { data: zonesData } = useQuery({ queryKey: ['admin-ad-zones'], queryFn: () => adminApi.getAdZones() })

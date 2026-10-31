@@ -1,66 +1,141 @@
-# IDEA LAB WEB - Production Deployment Guide
+# IDEA LAB WEB — Production Hosting Guide (Cloud VPS)
 
-This guide covers deploying the IDEA LAB platform using **Vercel** for the Frontend, **Railway/Render** for the Backend, and **Supabase** for the Database and Media Storage.
+This guide walks you through deploying the complete IDEA LAB platform on your paid **Cloud VPS** (Hostinger VPS, DigitalOcean Droplet, AWS EC2, Hetzner, Linode, etc.) using **Docker Compose**.
 
----
-
-## 1. Supabase Setup (Database & Storage)
-
-1. **Create Project**: Go to [Supabase](https://supabase.com) and create a new project.
-2. **Database Schema**: 
-   - You need to run the Alembic migrations against this database, OR
-   - Export your local database schema using `pg_dump` and run it in the Supabase SQL Editor.
-3. **Storage Bucket**:
-   - Go to **Storage** in your Supabase dashboard.
-   - Create a new bucket named `idealab-media`.
-   - Make the bucket **Public**.
-4. **Get Credentials**:
-   - Go to **Project Settings -> API**.
-   - Copy the `Project URL` (this is `SUPABASE_URL`).
-   - Copy the `service_role` secret (this is `SUPABASE_SERVICE_KEY`).
-   - Go to **Project Settings -> Database**.
-   - Copy the **Connection String** (URI). For production, it's recommended to use the **Transaction** pooler (port 6543).
+> [!NOTE]
+> **Zero Supabase Dependency**: The application is 100% self-hosted on your own server. Your database runs on your own PostgreSQL container, your backend runs on FastAPI, and media is stored directly on your server's persistent disk volume.
 
 ---
 
-## 2. Backend Deployment (Railway or Render recommended)
+## Architecture Overview
 
-While Vercel can run Python (and a `vercel.json` is provided), a persistent host like Railway or Render is highly recommended for FastAPI apps.
-
-### Option A: Deploy on Railway (Recommended)
-1. Go to [Railway.app](https://railway.app) and create a new project -> "Deploy from GitHub repo".
-2. Select your repository.
-3. Change the Root Directory to `backend` in the settings.
-4. Add the following Environment Variables:
-   - `ENVIRONMENT` = `production`
-   - `DATABASE_URL` = `postgresql+asyncpg://...` (Your Supabase connection string)
-   - `JWT_SECRET_KEY` = `(a random secure string)`
-   - `ALLOWED_ORIGINS` = `(your frontend url, e.g. https://idealab.vercel.app)`
-   - `SUPABASE_URL` = `(from step 1)`
-   - `SUPABASE_SERVICE_KEY` = `(from step 1)`
-   - `SUPABASE_BUCKET` = `idealab-media`
-5. Railway will automatically detect the `Procfile` and `requirements.txt` and deploy the app.
-
-### Option B: Deploy on Vercel Serverless
-1. Import your project to Vercel.
-2. Set the Root Directory to `backend`.
-3. Add the same Environment Variables as above.
-4. Vercel will use the provided `vercel.json` to deploy the Python functions.
-
----
-
-## 3. Frontend Deployment (Vercel)
-
-1. Import your project to Vercel.
-2. Set the Root Directory to `frontend`.
-3. Framework Preset: **Vite**.
-4. Add Environment Variables:
-   - `VITE_API_URL` = `https://your-backend-url.up.railway.app/api/v1` (replace with your actual backend URL)
-5. Deploy! Vercel will automatically read the `vercel.json` in the frontend folder to handle Single Page Application (SPA) routing correctly.
+```
+                        Internet (Port 80 / 443)
+                                  │
+                                  ▼
+                   ┌──────────────────────────────┐
+                   │         Nginx Proxy          │
+                   └──────┬────────────────┬──────┘
+                          │                │
+            /api/ & /uploads/              │  / (Web Pages)
+                          │                │
+                          ▼                ▼
+             ┌─────────────────────────┐  ┌─────────────────────────┐
+             │     FastAPI Backend     │  │     React Frontend      │
+             │       (Port 8000)       │  │       (Port 5173)       │
+             └────────────┬────────────┘  └─────────────────────────┘
+                          │
+            ┌─────────────┴─────────────┐
+            ▼                           ▼
+ ┌──────────────────────┐    ┌──────────────────────┐
+ │ PostgreSQL Database  │    │     Redis Cache      │
+ │     (Port 5432)      │    │     (Port 6379)      │
+ └──────────────────────┘    └──────────────────────┘
+```
 
 ---
 
-## 4. Post-Deployment Checklist
-- [ ] Create an initial Admin user directly in the Supabase database if one doesn't exist, so you can log into the dashboard.
-- [ ] Test a media upload from the Admin Dashboard to verify Supabase Storage is working correctly.
-- [ ] Verify frontend routes (like `/admin` or `/events`) load correctly when refreshed.
+## Step 1: Connect to Your VPS
+
+Open your terminal (PowerShell or Bash) and SSH into your VPS:
+```bash
+ssh root@YOUR_SERVER_IP
+```
+
+---
+
+## Step 2: Install Docker (If Not Already Installed)
+
+Run the official Docker convenience script:
+```bash
+curl -fsSL https://get.docker.com -o get-docker.sh
+sh get-docker.sh
+```
+Verify Docker is ready:
+```bash
+docker --version
+docker compose version
+```
+
+---
+
+## Step 3: Clone or Copy Your Code to the VPS
+
+```bash
+git clone YOUR_GITHUB_REPOSITORY_URL idealab
+cd idealab
+```
+
+---
+
+## Step 4: Configure Passwords & Environment
+
+Review `backend/.env` (or configure secrets):
+```bash
+nano backend/.env
+```
+Ensure your superadmin credentials and secret keys are set:
+```env
+FIRST_SUPERADMIN_EMAIL=admin@idealab.saveetha.ac.in
+FIRST_SUPERADMIN_PASSWORD=YourStrongPasswordHere
+JWT_SECRET_KEY=generate_a_random_32_character_string_here
+```
+
+---
+
+## Step 5: Launch All Services
+
+Run this single command from the project root:
+```bash
+docker compose up -d --build
+```
+
+### What Happens Automatically:
+1. **PostgreSQL 16** starts with persistent data storage under the `pgdata` volume.
+2. **Redis 7** starts and initializes health checks.
+3. **FastAPI Backend** starts, connects to PostgreSQL, auto-creates all tables (`events`, `projects`, `members`, `facilities`, `ads`, `innovations`, `admin_users`, etc.), and seeds the default Super Admin.
+4. **React Frontend** builds and launches with relative `/api/v1` routing.
+5. **Nginx** starts on Port 80, cleanly reverse-proxying API calls and frontend traffic.
+
+---
+
+## Step 6: Verify Deployment
+
+1. Open your browser and go to:
+   - **Public Website**: `http://YOUR_SERVER_IP`
+   - **Admin Portal**: `http://YOUR_SERVER_IP/admin`
+   - **Interactive API Docs**: `http://YOUR_SERVER_IP/api/docs`
+
+2. **Default Login**:
+   - Email: `admin@idealab.saveetha.ac.in`
+   - Password: `YourStrongPasswordHere` (or default `Admin@123`)
+
+---
+
+## Step 7: (Recommended) Point Domain & Add Free HTTPS / SSL
+
+If you have a domain (e.g. `idealab.saveetha.ac.in`):
+
+1. In your domain DNS manager (e.g., Cloudflare, GoDaddy, Hostinger DNS), add an **A Record**:
+   - **Type**: `A`
+   - **Name**: `@` (or `idealab`)
+   - **Value**: `YOUR_SERVER_IP`
+
+2. To enable free HTTPS with Certbot:
+   ```bash
+   apt update && apt install -y certbot python3-certbot-nginx
+   certbot --nginx -d yourdomain.com
+   ```
+
+---
+
+## Useful Maintenance Commands
+
+| Action | Command |
+| :--- | :--- |
+| **Check container health** | `docker compose ps` |
+| **View live logs** | `docker compose logs -f` |
+| **View backend logs only** | `docker compose logs -f backend` |
+| **Restart services** | `docker compose restart` |
+| **Update code & rebuild** | `git pull && docker compose up -d --build` |
+| **Stop all services** | `docker compose down` |

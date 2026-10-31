@@ -4,7 +4,7 @@ import { useAuthStore } from '@/store/auth.store'
 import {
   LayoutDashboard, Calendar, FolderKanban, Users, Building2,
   Megaphone, Lightbulb, Image, Palette, Settings, UserCog,
-  ClipboardList, ChevronLeft, Lightbulb as Logo, FileText
+  ClipboardList, ChevronLeft, Lightbulb as Logo, FileText, Plus
 } from 'lucide-react'
 
 interface MenuItem {
@@ -13,6 +13,8 @@ interface MenuItem {
   label: string
   exact?: boolean
   superOnly?: boolean
+  addPath?: string
+  addTitle?: string
 }
 
 interface MenuGroup {
@@ -25,27 +27,27 @@ const menuItems: MenuGroup[] = [
     { path: '/admin', icon: LayoutDashboard, label: 'Dashboard', exact: true },
   ]},
   { section: 'CONTENT', items: [
-    { path: '/admin/content', icon: FileText, label: 'Page Content' },
-    { path: '/admin/events', icon: Calendar, label: 'Events' },
-    { path: '/admin/projects', icon: FolderKanban, label: 'Projects' },
-    { path: '/admin/members', icon: Users, label: 'Members' },
-    { path: '/admin/facilities', icon: Building2, label: 'Facilities' },
+    { path: '/admin/content', icon: FileText, label: 'Page Content', addPath: '/admin/content?action=add', addTitle: 'Add Content Item' },
+    { path: '/admin/events', icon: Calendar, label: 'Events', addPath: '/admin/events?action=add', addTitle: 'Add Event' },
+    { path: '/admin/projects', icon: FolderKanban, label: 'Projects', addPath: '/admin/projects?action=add', addTitle: 'Add Project' },
+    { path: '/admin/members', icon: Users, label: 'Members', addPath: '/admin/members?action=add', addTitle: 'Add Member' },
+    { path: '/admin/facilities', icon: Building2, label: 'Facilities', addPath: '/admin/facilities?action=add', addTitle: 'Add Facility' },
   ]},
   { section: 'MARKETING', items: [
-    { path: '/admin/ads', icon: Megaphone, label: 'Ads Manager' },
+    { path: '/admin/ads', icon: Megaphone, label: 'Ads Manager', addPath: '/admin/ads?action=add', addTitle: 'Create Ad' },
   ]},
   { section: 'SUBMISSIONS', items: [
-    { path: '/admin/innovations', icon: Lightbulb, label: 'Innovations Inbox' },
+    { path: '/admin/innovations', icon: Lightbulb, label: 'Innovations Inbox', addPath: '/admin/innovations?action=add', addTitle: 'Add Innovation' },
   ]},
   { section: 'MEDIA', items: [
-    { path: '/admin/media', icon: Image, label: 'Media Library' },
+    { path: '/admin/media', icon: Image, label: 'Media Library', addPath: '/admin/media?action=add', addTitle: 'Upload Media' },
   ]},
   { section: 'SETTINGS', items: [
-    { path: '/admin/settings/display', icon: Palette, label: 'Display Settings' },
-    { path: '/admin/settings/site', icon: Settings, label: 'Site Settings' },
+    { path: '/admin/settings/display', icon: Palette, label: 'Display Settings', addPath: '/admin/settings/display?action=add', addTitle: 'Add Section' },
+    { path: '/admin/settings/site', icon: Settings, label: 'Site Settings', addPath: '/admin/settings/site?action=add', addTitle: 'Edit Settings' },
   ]},
   { section: 'ADMIN', items: [
-    { path: '/admin/users', icon: UserCog, label: 'Users', superOnly: true },
+    { path: '/admin/users', icon: UserCog, label: 'Users', superOnly: true, addPath: '/admin/users?action=add', addTitle: 'Add User' },
     { path: '/admin/audit-log', icon: ClipboardList, label: 'Audit Log' },
   ]},
 ]
@@ -87,18 +89,32 @@ export default function AdminSidebar() {
                 ? location.pathname === item.path
                 : location.pathname.startsWith(item.path)
               return (
-                <Link
+                <div
                   key={item.path}
-                  to={item.path}
-                  className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-all ${
+                  className={`group flex items-center justify-between rounded-lg transition-all ${
                     isActive
-                      ? 'bg-neon-cyan/10 text-neon-cyan'
+                      ? 'bg-neon-cyan/10 text-neon-cyan font-medium'
                       : 'text-muted-foreground hover:text-foreground hover:bg-white/5'
                   }`}
                 >
-                  <item.icon className="w-4 h-4" />
-                  {item.label}
-                </Link>
+                  <Link
+                    to={item.path}
+                    className="flex items-center gap-3 px-3 py-2 flex-1 min-w-0 text-sm"
+                  >
+                    <item.icon className="w-4 h-4 shrink-0" />
+                    <span className="truncate">{item.label}</span>
+                  </Link>
+                  {item.addPath && (
+                    <Link
+                      to={item.addPath}
+                      title={item.addTitle || `Add ${item.label}`}
+                      className="mr-1.5 p-1 rounded-md text-muted-foreground hover:text-neon-cyan hover:bg-white/10 transition-colors"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                    </Link>
+                  )}
+                </div>
               )
             })}
           </div>

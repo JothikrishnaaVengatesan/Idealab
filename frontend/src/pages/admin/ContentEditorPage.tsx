@@ -1,8 +1,9 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { adminApi } from '@/api/admin.api'
 import { toast } from 'sonner'
-import { Save, Loader2, Layout, Newspaper, FolderKanban, Users, Globe, Megaphone, MessageSquareCode } from 'lucide-react'
+import { Save, Loader2, Layout, Newspaper, FolderKanban, Users, Globe, Megaphone, MessageSquareCode, Plus, X } from 'lucide-react'
 import { useState, useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom'
 
 const SECTIONS = [
   { id: 'hero', icon: Layout, label: 'Hero & Ticker' },
@@ -16,8 +17,22 @@ const SECTIONS = [
 
 export default function ContentEditorPage() {
   const qc = useQueryClient()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [activeSection, setActiveSection] = useState('hero')
   const [form, setForm] = useState<any>({})
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false)
+  const [announcementText, setAnnouncementText] = useState('')
+  const [announcementLink, setAnnouncementLink] = useState('')
+
+  useEffect(() => {
+    if (searchParams.get('action') === 'add') {
+      setIsAddModalOpen(true)
+      setSearchParams(params => {
+        params.delete('action')
+        return params
+      }, { replace: true })
+    }
+  }, [searchParams, setSearchParams])
 
   const { data, isLoading } = useQuery({
     queryKey: ['admin-site-settings'],
@@ -40,6 +55,23 @@ export default function ContentEditorPage() {
 
   const set = (key: string, value: string) => setForm((p: any) => ({ ...p, [key]: value }))
 
+  const handleAddAnnouncement = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!announcementText.trim()) return
+    const formatted = announcementLink.trim()
+      ? `<a href="${announcementLink.trim()}">${announcementText.trim()}</a>`
+      : announcementText.trim()
+    const currentTicker = form.news_ticker_text || ''
+    const updated = currentTicker ? `${formatted} · ${currentTicker}` : formatted
+    const newForm = { ...form, news_ticker_text: updated }
+    setForm(newForm)
+    updateMut.mutate(newForm)
+    setAnnouncementText('')
+    setAnnouncementLink('')
+    setIsAddModalOpen(false)
+    toast.success('New announcement added!')
+  }
+
   const inputClass = 'w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-foreground placeholder-muted-foreground focus:border-neon-cyan/50 focus:outline-none transition'
   const labelClass = 'block text-xs font-medium text-muted-foreground mb-1.5'
 
@@ -52,19 +84,28 @@ export default function ContentEditorPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold font-display">Homepage Content Editor</h1>
           <p className="text-sm text-muted-foreground mt-0.5">Edit the text and content visible on your public website.</p>
         </div>
-        <button
-          onClick={() => updateMut.mutate(form)}
-          disabled={updateMut.isPending}
-          className="btn-primary text-sm flex items-center gap-2"
-        >
-          {updateMut.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-          Save Changes
-        </button>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => setIsAddModalOpen(true)}
+            className="btn-secondary text-sm flex items-center gap-2"
+          >
+            <Plus className="w-4 h-4" />
+            Add Announcement
+          </button>
+          <button
+            onClick={() => updateMut.mutate(form)}
+            disabled={updateMut.isPending}
+            className="btn-primary text-sm flex items-center gap-2"
+          >
+            {updateMut.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+            Save Changes
+          </button>
+        </div>
       </div>
 
       <div className="flex flex-col lg:flex-row gap-6 items-start">
@@ -244,6 +285,48 @@ export default function ContentEditorPage() {
           )}
         </div>
       </div>
+
+      {/* Add Content / Announcement Modal */}
+      {isAddModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="admin-card w-full max-w-lg space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-border">
+              <h2 className="text-lg font-bold font-display text-foreground">Add Announcement / Content</h2>
+              <button onClick={() => setIsAddModalOpen(false)} className="p-1 rounded-lg hover:bg-white/10 text-muted-foreground"><X className="w-5 h-5" /></button>
+            </div>
+            <form onSubmit={handleAddAnnouncement} className="space-y-4">
+              <div>
+                <label className="block text-xs font-medium text-muted-foreground mb-1">Headline Text *</label>
+                <input
+                  required
+                  className={inputClass}
+                  placeholder="e.g. 🏆 Registrations now open for Hackathon 2025"
+                  value={announcementText}
+                  onChange={e => setAnnouncementText(e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-muted-foreground mb-1">Target Link URL (optional)</label>
+                <input
+                  className={inputClass}
+                  placeholder="e.g. /events or /projects"
+                  value={announcementLink}
+                  onChange={e => setAnnouncementLink(e.target.value)}
+                />
+              </div>
+              <p className="text-xs text-muted-foreground">
+                This will automatically add your headline to the top news ticker and save the site content.
+              </p>
+              <div className="flex justify-end gap-3 pt-3 border-t border-border">
+                <button type="button" onClick={() => setIsAddModalOpen(false)} className="btn-secondary text-sm">Cancel</button>
+                <button type="submit" className="btn-primary text-sm flex items-center gap-2">
+                  <Plus className="w-4 h-4" /> Add to Ticker
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

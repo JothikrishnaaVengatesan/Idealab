@@ -1,7 +1,6 @@
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { publicApi } from '@/api/public.api'
-import { supabase } from '@/lib/supabase'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { Calendar, MapPin, Users, ArrowLeft, Send, Loader2, CheckCircle, Tag } from 'lucide-react'
@@ -30,17 +29,16 @@ export default function EventDetailPage() {
     }
     setLoading(true)
     try {
-      const { error } = await supabase.from('event_registrations').insert({
+      await publicApi.registerForEvent({
         event_id: id,
         attendee_name: form.name,
         attendee_email: form.email,
-        attendee_phone: form.phone,
-        department: form.department,
-        year_of_study: form.year,
+        attendee_phone: form.phone || undefined,
+        department: form.department || undefined,
+        year_of_study: form.year || undefined,
         roll_number: form.roll_number,
-        prior_experience: form.experience,
+        prior_experience: form.experience || undefined,
       })
-      if (error) throw error
       setSubmitted(true)
       toast.success('Registration successful!')
     } catch (err: any) {

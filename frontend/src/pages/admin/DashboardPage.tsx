@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { adminApi } from '@/api/admin.api'
-import { Calendar, FolderKanban, Users, Lightbulb, Eye, MousePointerClick } from 'lucide-react'
+import { Calendar, FolderKanban, Users, Lightbulb, Eye, MousePointerClick, Plus } from 'lucide-react'
+import { Link } from 'react-router-dom'
 
 function StatCard({ icon, label, value, color }: { icon: React.ReactNode; label: string; value: number | string; color: string }) {
   return (
@@ -37,7 +38,29 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold font-display">Dashboard</h1>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold font-display">Dashboard</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">Overview & quick actions for IDEA LAB management</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link to="/admin/events?action=add" className="btn-primary text-xs py-1.5 px-3 flex items-center gap-1.5">
+            <Plus className="w-3.5 h-3.5" /> Add Event
+          </Link>
+          <Link to="/admin/projects?action=add" className="btn-secondary text-xs py-1.5 px-3 flex items-center gap-1.5">
+            <Plus className="w-3.5 h-3.5" /> Add Project
+          </Link>
+          <Link to="/admin/members?action=add" className="btn-secondary text-xs py-1.5 px-3 flex items-center gap-1.5">
+            <Plus className="w-3.5 h-3.5" /> Add Member
+          </Link>
+          <Link to="/admin/facilities?action=add" className="btn-secondary text-xs py-1.5 px-3 flex items-center gap-1.5">
+            <Plus className="w-3.5 h-3.5" /> Add Facility
+          </Link>
+          <Link to="/admin/ads?action=add" className="btn-secondary text-xs py-1.5 px-3 flex items-center gap-1.5">
+            <Plus className="w-3.5 h-3.5" /> Create Ad
+          </Link>
+        </div>
+      </div>
 
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

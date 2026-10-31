@@ -1,98 +1,128 @@
+
 import { create } from 'zustand'
-import { supabase } from '@/lib/supabase'
+import { authApi } from '@/api/auth.api'
 
 interface AdminUser {
   id: string
   email: string
   full_name: string
   role: string
+  is_active?: boolean
 }
 
 interface AuthState {
   user: AdminUser | null
   isAuthenticated: boolean
   isLoading: boolean
+  accessToken: string | null
+  refreshToken: string | null
   login: (email: string, password: string) => Promise<boolean>
-  logout: () => void
+  logout: () => Promise<void>
   loadUser: () => Promise<void>
+}
+
+const getStoredToken = (key: string): string | null => {
+  try {
+    return sessionStorage.getItem(key)
+  } catch {
+    return null
+  }
 }
 
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   isAuthenticated: false,
-  isLoading: true, // start loading to check session
+  isLoading: true,
+  accessToken: getStoredToken('idealab_access_token'),
+  refreshToken: getStoredToken('idealab_refresh_token'),
 
-  login: async (email: string, password: string) => {
+  login: async (email, password) => {
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password })
-      if (error) throw error
-      if (data.user) {
-        set({ 
-          isAuthenticated: true, 
-          user: { 
-            id: data.user.id, 
-            email: data.user.email || '', 
-            full_name: data.user.user_metadata?.full_name || 'Admin', 
-            role: 'super_admin' 
-          } 
-        })
-        return true
+      const response = await authApi.login(email, password)
+      const result = response.data.data
+      const user = result.user as AdminUser
+
+      if (!user?.id || !user?.email || user.is_active === false) {
+        return false
       }
-      return false
-    } catch (err) {
-      console.error('Login failed', err)
+
+      sessionStorage.setItem('idealab_access_token', result.access_token)
+      sessionStorage.setItem('idealab_refresh_token', result.refresh_token)
+
+      set({
+        user,
+        accessToken: result.access_token,
+        refreshToken: result.refresh_token,
+        isAuthenticated: true,
+        isLoading: false,
+      })
+
+      return true
+    } catch (error) {
+      console.error('Login failed:', error)
       return false
     }
   },
 
   logout: async () => {
-    await supabase.auth.signOut()
-    set({ user: null, isAuthenticated: false })
+    try {
+      sessionStorage.removeItem('idealab_access_token')
+      sessionStorage.removeItem('idealab_refresh_token')
+    } catch {
+      // Storage may be unavailable.
+    }
+
+    set({
+      user: null,
+      isAuthenticated: false,
+      accessToken: null,
+      refreshToken: null,
+      isLoading: false,
+    })
+
     window.location.href = '/admin/login'
   },
 
   loadUser: async () => {
+    const token = get().accessToken
+
+    if (!token) {
+      set({ user: null, isAuthenticated: false, isLoading: false })
+      return
+    }
+
     set({ isLoading: true })
+
     try {
-      const { data: { session } } = await supabase.auth.getSession()
-      if (session?.user) {
-        set({ 
-          isAuthenticated: true, 
-          user: { 
-            id: session.user.id, 
-            email: session.user.email || '', 
-            full_name: session.user.user_metadata?.full_name || 'Admin', 
-            role: 'super_admin' 
-          } 
-        })
-      } else {
-        set({ isAuthenticated: false, user: null })
+      const response = await authApi.getMe(token)
+      const user = response.data.data as AdminUser
+
+      if (!user?.id || !user?.email || user.is_active === false) {
+        throw new Error('Admin account is inactive or invalid')
       }
-    } catch {
-      set({ isAuthenticated: false, user: null })
+
+      set({ user, isAuthenticated: true })
+    } catch (error) {
+      console.error('Session validation failed:', error)
+
+      try {
+        sessionStorage.removeItem('idealab_access_token')
+        sessionStorage.removeItem('idealab_refresh_token')
+      } catch {
+        // Storage may be unavailable.
+      }
+
+      set({
+        user: null,
+        isAuthenticated: false,
+        accessToken: null,
+        refreshToken: null,
+      })
     } finally {
       set({ isLoading: false })
     }
   },
 }))
 
-// Auto-initialize session on load and listen to changes
-supabase.auth.onAuthStateChange((_event, session) => {
-  if (session?.user) {
-    useAuthStore.setState({
-      isAuthenticated: true,
-      user: {
-        id: session.user.id,
-        email: session.user.email || '',
-        full_name: session.user.user_metadata?.full_name || 'Admin',
-        role: 'super_admin'
-      },
-      isLoading: false
-    })
-  } else {
-    useAuthStore.setState({ isAuthenticated: false, user: null, isLoading: false })
-  }
-})
-
-// Trigger initial load
-useAuthStore.getState().loadUser()
+// Validate a previously saved session when the app starts.
+void useAuthStore.getState().loadUser()

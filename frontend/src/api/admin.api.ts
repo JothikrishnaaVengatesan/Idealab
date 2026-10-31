@@ -1,223 +1,204 @@
-import { supabase } from '@/lib/supabase'
+import { API_BASE_URL } from './auth.api'
+
+const getHeaders = (isJson = true) => {
+  const token = sessionStorage.getItem('idealab_access_token')
+  const headers: Record<string, string> = {}
+  if (isJson) headers['Content-Type'] = 'application/json'
+  if (token) headers['Authorization'] = `Bearer ${token}`
+  return headers
+}
+
+async function request(endpoint: string, options: RequestInit = {}) {
+  const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData
+  const res = await fetch(`${API_BASE_URL}${endpoint}`, {
+    ...options,
+    headers: {
+      ...getHeaders(!isFormData),
+      ...(options.headers as Record<string, string>),
+    },
+  })
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}))
+    throw new Error(
+      typeof err.detail === 'string'
+        ? err.detail
+        : JSON.stringify(err.detail || 'Request failed')
+    )
+  }
+
+  if (res.status === 204) {
+    return { data: { message: 'Success' } }
+  }
+
+  const json = await res.json()
+  return { data: json }
+}
 
 export const adminApi = {
   // Dashboard
   getDashboardStats: async () => {
-    const [events, projects, members, users] = await Promise.all([
-      supabase.from('events').select('*', { count: 'exact', head: true }),
-      supabase.from('projects').select('*', { count: 'exact', head: true }),
-      supabase.from('members').select('*', { count: 'exact', head: true }),
-      supabase.from('admin_users').select('*', { count: 'exact', head: true }),
-    ])
-    return { 
-      data: { 
-        data: {
-          counts: {
-            events: events.count || 0,
-            projects: projects.count || 0,
-            members: members.count || 0,
-            pending_innovations: users.count || 0
-          },
-          ad_performance: { impressions: 0, clicks: 0 },
-          recent_activity: [] as any[],
-          recent_innovations: [] as any[]
-        }
-      }
-    }
+    return request('/admin/dashboard/stats')
   },
 
   // Events
   getEvents: async (params?: Record<string, any>) => {
-    let query = supabase.from('events').select('*').order('created_at', { ascending: false })
-    if (params?.search) query = query.ilike('title', `%${params.search}%`)
-    if (params?.limit) query = query.limit(params.limit as number)
-    const { data, error } = await query
-    if (error) throw error
-    return { data: { data } }
+    const q = new URLSearchParams()
+    if (params?.search) q.append('search', params.search)
+    if (params?.limit) q.append('limit', String(params.limit))
+    return request(`/admin/events/?${q.toString()}`)
   },
   createEvent: async (payload: any) => {
-    const { data, error } = await supabase.from('events').insert(payload).select().single()
-    if (error) throw error; return { data: { data } }
+    return request('/admin/events/', { method: 'POST', body: JSON.stringify(payload) })
   },
   updateEvent: async (id: string, payload: any) => {
-    const { data, error } = await supabase.from('events').update(payload).eq('id', id).select().single()
-    if (error) throw error; return { data: { data } }
+    return request(`/admin/events/${id}`, { method: 'PATCH', body: JSON.stringify(payload) })
   },
   deleteEvent: async (id: string) => {
-    const { error } = await supabase.from('events').delete().eq('id', id)
-    if (error) throw error; return { data: { message: "Deleted" } }
+    return request(`/admin/events/${id}`, { method: 'DELETE' })
   },
 
   // Projects
   getProjects: async (params?: Record<string, any>) => {
-    let query = supabase.from('projects').select('*').order('created_at', { ascending: false })
-    if (params?.search) query = query.ilike('title', `%${params.search}%`)
-    const { data, error } = await query; if (error) throw error; return { data: { data } }
+    const q = new URLSearchParams()
+    if (params?.search) q.append('search', params.search)
+    return request(`/admin/projects/?${q.toString()}`)
   },
   createProject: async (payload: any) => {
-    const { data, error } = await supabase.from('projects').insert(payload).select().single()
-    if (error) throw error; return { data: { data } }
+    return request('/admin/projects/', { method: 'POST', body: JSON.stringify(payload) })
   },
   updateProject: async (id: string, payload: any) => {
-    const { data, error } = await supabase.from('projects').update(payload).eq('id', id).select().single()
-    if (error) throw error; return { data: { data } }
+    return request(`/admin/projects/${id}`, { method: 'PATCH', body: JSON.stringify(payload) })
   },
   deleteProject: async (id: string) => {
-    const { error } = await supabase.from('projects').delete().eq('id', id)
-    if (error) throw error; return { data: { message: "Deleted" } }
+    return request(`/admin/projects/${id}`, { method: 'DELETE' })
   },
 
   // Members
   getMembers: async (params?: Record<string, any>) => {
-    let query = supabase.from('members').select('*').order('created_at', { ascending: false })
-    if (params?.search) query = query.ilike('full_name', `%${params.search}%`)
-    const { data, error } = await query; if (error) throw error; return { data: { data } }
+    const q = new URLSearchParams()
+    if (params?.search) q.append('search', params.search)
+    return request(`/admin/members/?${q.toString()}`)
   },
   createMember: async (payload: any) => {
-    const { data, error } = await supabase.from('members').insert(payload).select().single()
-    if (error) throw error; return { data: { data } }
+    return request('/admin/members/', { method: 'POST', body: JSON.stringify(payload) })
   },
   updateMember: async (id: string, payload: any) => {
-    const { data, error } = await supabase.from('members').update(payload).eq('id', id).select().single()
-    if (error) throw error; return { data: { data } }
+    return request(`/admin/members/${id}`, { method: 'PATCH', body: JSON.stringify(payload) })
   },
   deleteMember: async (id: string) => {
-    const { error } = await supabase.from('members').delete().eq('id', id)
-    if (error) throw error; return { data: { message: "Deleted" } }
+    return request(`/admin/members/${id}`, { method: 'DELETE' })
   },
 
   // Facilities
   getFacilities: async () => {
-    const { data, error } = await supabase.from('facilities').select('*').order('created_at', { ascending: false })
-    if (error) throw error; return { data: { data } }
+    return request('/admin/facilities/')
   },
   createFacility: async (payload: any) => {
-    const { data, error } = await supabase.from('facilities').insert(payload).select().single()
-    if (error) throw error; return { data: { data } }
+    return request('/admin/facilities/', { method: 'POST', body: JSON.stringify(payload) })
   },
   updateFacility: async (id: string, payload: any) => {
-    const { data, error } = await supabase.from('facilities').update(payload).eq('id', id).select().single()
-    if (error) throw error; return { data: { data } }
+    return request(`/admin/facilities/${id}`, { method: 'PATCH', body: JSON.stringify(payload) })
   },
   deleteFacility: async (id: string) => {
-    const { error } = await supabase.from('facilities').delete().eq('id', id)
-    if (error) throw error; return { data: { message: "Deleted" } }
+    return request(`/admin/facilities/${id}`, { method: 'DELETE' })
   },
 
   // Ads
   getAds: async (params?: Record<string, any>) => {
-    let query = supabase.from('ads').select('*').order('created_at', { ascending: false })
-    if (params?.search) query = query.ilike('title', `%${params.search}%`)
-    const { data, error } = await query
-    if (error) throw error; return { data: { data } }
+    const q = new URLSearchParams()
+    if (params?.search) q.append('search', params.search)
+    return request(`/admin/ads/?${q.toString()}`)
   },
   getAdZones: async () => {
-    const { data, error } = await supabase.from('ad_zones').select('*')
-    if (error) throw error; return { data: { data } }
+    return request('/admin/ads/zones')
   },
   createAd: async (payload: any) => {
-    const { data, error } = await supabase.from('ads').insert(payload).select().single()
-    if (error) throw error; return { data: { data } }
+    return request('/admin/ads/', { method: 'POST', body: JSON.stringify(payload) })
   },
   updateAd: async (id: string, payload: any) => {
-    const { data, error } = await supabase.from('ads').update(payload).eq('id', id).select().single()
-    if (error) throw error; return { data: { data } }
+    return request(`/admin/ads/${id}`, { method: 'PATCH', body: JSON.stringify(payload) })
   },
   toggleAd: async (id: string) => {
-    const { data: ad } = await supabase.from('ads').select('is_active').eq('id', id).single()
-    const { data, error } = await supabase.from('ads').update({ is_active: !ad?.is_active }).eq('id', id).select().single()
-    if (error) throw error; return { data: { data } }
+    return request(`/admin/ads/${id}/toggle`, { method: 'PATCH' })
   },
   deleteAd: async (id: string) => {
-    const { error } = await supabase.from('ads').delete().eq('id', id)
-    if (error) throw error; return { data: { message: "Deleted" } }
+    return request(`/admin/ads/${id}`, { method: 'DELETE' })
   },
 
   // Innovations
   getInnovations: async (params?: Record<string, any>) => {
-    let query = supabase.from('innovations').select('*').order('submitted_at', { ascending: false })
-    if (params?.search) query = query.ilike('idea_title', `%${params.search}%`)
-    const { data, error } = await query
-    if (error) throw error; return { data: { data } }
+    const q = new URLSearchParams()
+    if (params?.status) q.append('status', params.status)
+    return request(`/admin/innovations/?${q.toString()}`)
+  },
+  createInnovation: async (payload: any) => {
+    return request('/public/innovations', { method: 'POST', body: JSON.stringify(payload) })
   },
   updateInnovationStatus: async (id: string, payload: any) => {
-    const { data, error } = await supabase.from('innovations').update(payload).eq('id', id).select().single()
-    if (error) throw error; return { data: { data } }
+    return request(`/admin/innovations/${id}/status`, { method: 'PATCH', body: JSON.stringify(payload) })
   },
   exportInnovations: async () => {
-    const { data, error } = await supabase.from('innovations').select('*').csv()
-    if (error) throw error; return { data: new Blob([data], { type: 'text/csv' }) }
+    const token = sessionStorage.getItem('idealab_access_token')
+    const res = await fetch(`${API_BASE_URL}/admin/innovations/export`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    })
+    if (!res.ok) throw new Error('Failed to export innovations')
+    return { data: await res.blob() }
   },
 
   // Media
   getMedia: async (params?: Record<string, any>) => {
-    const { data, error } = await supabase.storage.from('idealab-media').list()
-    if (error) throw error; 
-    const formatted = data.map(f => ({
-        id: f.id,
-        file_name: f.name,
-        original_name: f.name,
-        url: supabase.storage.from('idealab-media').getPublicUrl(f.name).data.publicUrl,
-        created_at: f.created_at
-    }))
-    return { data: { data: formatted } }
+    return request('/admin/media/')
   },
   uploadMedia: async (formData: FormData) => {
-    const file = formData.get('file') as File
-    if (!file) throw new Error("No file")
-    const ext = file.name.split('.').pop()
-    const fileName = `${Math.random().toString(36).substring(7)}.${ext}`
-    
-    const { data, error } = await supabase.storage.from('idealab-media').upload(fileName, file, { upsert: true })
-    if (error) throw error
-    
-    const url = supabase.storage.from('idealab-media').getPublicUrl(fileName).data.publicUrl
-    return { data: { data: { file_name: fileName, url } } }
+    return request('/admin/media/upload', { method: 'POST', body: formData })
   },
   deleteMedia: async (id: string) => {
-    // With pure storage, we delete by file_name. The frontend passes file_name as ID.
-    const { error } = await supabase.storage.from('idealab-media').remove([id])
-    if (error) throw error; return { data: { message: "Deleted" } }
+    return request(`/admin/media/${id}`, { method: 'DELETE' })
   },
 
   // Settings
   getSiteSettings: async () => {
-    const { data, error } = await supabase.from('site_settings').select('*').eq('id', 1).maybeSingle()
-    if (error) throw error; return { data: { data } }
+    return request('/admin/settings/site')
   },
   updateSiteSettings: async (payload: any) => {
-    const { data, error } = await supabase.from('site_settings').upsert({ id: 1, ...payload }).select().single()
-    if (error) throw error; return { data: { data } }
+    return request('/admin/settings/site', { method: 'PATCH', body: JSON.stringify(payload) })
   },
   getSections: async () => {
-    const { data, error } = await supabase.from('section_config').select('*').order('display_order', { ascending: true })
-    if (error) throw error; return { data: { data } }
+    return request('/admin/settings/sections')
   },
   updateSections: async (payload: any[]) => {
-    const { data, error } = await supabase.from('section_config').upsert(payload).select()
-    if (error) throw error; return { data: { data } }
+    return request('/admin/settings/sections', {
+      method: 'PATCH',
+      body: JSON.stringify({ sections: payload }),
+    })
   },
 
   // Users
   getUsers: async () => {
-    const { data, error } = await supabase.from('admin_users').select('*')
-    if (error) throw error; return { data: { data } }
+    return request('/admin/users/')
   },
   createUser: async (payload: any) => {
-    const { data, error } = await supabase.from('admin_users').insert(payload).select().single()
-    if (error) throw error; return { data: { data } }
+    return request('/admin/users/', {
+      method: 'POST',
+      body: JSON.stringify({
+        email: payload.email,
+        full_name: payload.full_name ?? payload.name,
+        password: payload.password,
+        role: payload.role || 'content_admin',
+      }),
+    })
   },
   updateUser: async (id: string, payload: any) => {
-    const { data, error } = await supabase.from('admin_users').update(payload).eq('id', id).select().single()
-    if (error) throw error; return { data: { data } }
+    return request(`/admin/users/${id}`, { method: 'PATCH', body: JSON.stringify(payload) })
   },
   deleteUser: async (id: string) => {
-    const { error } = await supabase.from('admin_users').delete().eq('id', id)
-    if (error) throw error; return { data: { message: "Deleted" } }
+    return request(`/admin/users/${id}`, { method: 'DELETE' })
   },
 
   // Audit
   getAuditLogs: async (params?: Record<string, any>) => {
-    return { data: { data: [] } } // Dropped in Supabase native
+    return request('/admin/users/audit-logs')
   },
 }

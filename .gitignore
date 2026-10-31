@@ -48,3 +48,4 @@ alembic/versions/__pycache__/
 
 # Uploads (local dev)
 backend/uploads/
+backend_old/

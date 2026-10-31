@@ -1,16 +1,45 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { adminApi } from '@/api/admin.api'
 import { toast } from 'sonner'
-import { Save, Loader2 } from 'lucide-react'
+import { Save, Loader2, Plus, X } from 'lucide-react'
 import { useState, useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom'
 
 export default function SiteSettingsPage() {
   const qc = useQueryClient()
+  const [searchParams, setSearchParams] = useSearchParams()
   const { data, isLoading } = useQuery({ queryKey: ['admin-site-settings'], queryFn: () => adminApi.getSiteSettings() })
   const [form, setForm] = useState<any>({})
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false)
+  const [customKey, setCustomKey] = useState('')
+  const [customVal, setCustomVal] = useState('')
+
+  useEffect(() => {
+    if (searchParams.get('action') === 'add') {
+      setIsAddModalOpen(true)
+      setSearchParams(params => {
+        params.delete('action')
+        return params
+      }, { replace: true })
+    }
+  }, [searchParams, setSearchParams])
+
   const updateMut = useMutation({ mutationFn: (d: any) => adminApi.updateSiteSettings(d), onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin-site-settings'] }); toast.success('Settings saved') } })
 
   useEffect(() => { if (data?.data?.data) setForm(data.data.data) }, [data])
+
+  const handleAddCustom = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!customKey.trim()) return
+    const key = customKey.trim().toLowerCase().replace(/[^a-z0-9]/g, '_')
+    const updated = { ...form, [key]: customVal.trim() }
+    setForm(updated)
+    updateMut.mutate(updated)
+    setCustomKey('')
+    setCustomVal('')
+    setIsAddModalOpen(false)
+    toast.success('Custom setting added')
+  }
 
   const inputClass = "w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-foreground placeholder-muted-foreground focus:border-neon-cyan/50 focus:outline-none"
 
@@ -20,9 +49,14 @@ export default function SiteSettingsPage() {
     <div className="space-y-6 max-w-3xl">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold font-display">Site Settings</h1>
-        <button onClick={() => updateMut.mutate(form)} disabled={updateMut.isPending} className="btn-primary text-sm flex items-center gap-2">
-          {updateMut.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save Changes
-        </button>
+        <div className="flex items-center gap-3">
+          <button onClick={() => setIsAddModalOpen(true)} className="btn-secondary text-sm flex items-center gap-2">
+            <Plus className="w-4 h-4" /> Add Custom Field
+          </button>
+          <button onClick={() => updateMut.mutate(form)} disabled={updateMut.isPending} className="btn-primary text-sm flex items-center gap-2">
+            {updateMut.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save Changes
+          </button>
+        </div>
       </div>
 
       {/* General */}
@@ -72,6 +106,46 @@ export default function SiteSettingsPage() {
           <span className="text-sm text-foreground">{form.primary_color}</span>
         </div>
       </div>
+
+      {/* Add Custom Setting Modal */}
+      {isAddModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="admin-card w-full max-w-md space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-border">
+              <h2 className="text-lg font-bold font-display text-foreground">Add Custom Setting / Field</h2>
+              <button onClick={() => setIsAddModalOpen(false)} className="p-1 rounded-lg hover:bg-white/10 text-muted-foreground"><X className="w-5 h-5" /></button>
+            </div>
+            <form onSubmit={handleAddCustom} className="space-y-4">
+              <div>
+                <label className="block text-xs font-medium text-muted-foreground mb-1">Field Name / Key *</label>
+                <input
+                  required
+                  className={inputClass}
+                  placeholder="e.g. linkedin_url, emergency_phone"
+                  value={customKey}
+                  onChange={e => setCustomKey(e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-muted-foreground mb-1">Value *</label>
+                <input
+                  required
+                  className={inputClass}
+                  placeholder="Value content or link"
+                  value={customVal}
+                  onChange={e => setCustomVal(e.target.value)}
+                />
+              </div>
+              <div className="flex justify-end gap-3 pt-3 border-t border-border">
+                <button type="button" onClick={() => setIsAddModalOpen(false)} className="btn-secondary text-sm">Cancel</button>
+                <button type="submit" className="btn-primary text-sm flex items-center gap-2">
+                  <Plus className="w-4 h-4" /> Save Setting
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

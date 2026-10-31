@@ -3,11 +3,24 @@ import { adminApi } from '@/api/admin.api'
 import { toast } from 'sonner'
 import { Plus, Pencil, Trash2, GripVertical } from 'lucide-react'
 import { useState, useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom'
 
 export default function FacilitiesManagerPage() {
   const qc = useQueryClient()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [editingFacility, setEditingFacility] = useState<any>(null)
+
+  useEffect(() => {
+    if (searchParams.get('action') === 'add') {
+      setEditingFacility(null)
+      setIsModalOpen(true)
+      setSearchParams(params => {
+        params.delete('action')
+        return params
+      }, { replace: true })
+    }
+  }, [searchParams, setSearchParams])
 
   const { data, isLoading } = useQuery({ queryKey: ['admin-facilities'], queryFn: () => adminApi.getFacilities() })
   const facilities = data?.data?.data || []

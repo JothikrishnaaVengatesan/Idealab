@@ -2,13 +2,25 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { adminApi } from '@/api/admin.api'
 import { toast } from 'sonner'
 import { Plus, Trash2, Shield, ShieldCheck } from 'lucide-react'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom'
 
 export default function UsersPage() {
   const qc = useQueryClient()
+  const [searchParams, setSearchParams] = useSearchParams()
   const { data, isLoading } = useQuery({ queryKey: ['admin-users'], queryFn: () => adminApi.getUsers() })
   const [showCreate, setShowCreate] = useState(false)
   const [form, setForm] = useState({ email: '', full_name: '', password: '', role: 'content_admin' })
+
+  useEffect(() => {
+    if (searchParams.get('action') === 'add') {
+      setShowCreate(true)
+      setSearchParams(params => {
+        params.delete('action')
+        return params
+      }, { replace: true })
+    }
+  }, [searchParams, setSearchParams])
 
   const createMut = useMutation({
     mutationFn: () => adminApi.createUser(form),

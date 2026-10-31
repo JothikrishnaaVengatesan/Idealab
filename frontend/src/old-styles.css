@@ -91,7 +91,6 @@ img{max-width:100%;display:block}
 .dash-card:hover{transform:translateY(-6px);box-shadow:0 20px 50px rgba(0,0,0,.3)}
 .dash-card::before{content:'';position:absolute;top:-30px;right:-30px;width:100px;height:100px;border-radius:50%;filter:blur(40px);opacity:.2;transition:var(--tr)}
 .dash-card:hover::before{opacity:.35}
-.dash-card:hover::before{opacity:.35}
 .dc-purple{background:rgba(26,43,95,.04);border-color:rgba(26,43,95,.12)}
 .dc-purple .dc-icon-wrap{background:linear-gradient(135deg, #1a2b5f, #2c4a8a); color: #fff;}
 .dc-blue{background:rgba(44,74,138,.04);border-color:rgba(44,74,138,.12)}
@@ -183,8 +182,6 @@ img{max-width:100%;display:block}
 .rec-text{display:flex;flex-direction:column;line-height:1.2}
 .rec-text strong{font-size:1.2rem;font-weight:900;color:var(--accent)}
 .rec-text span{font-size:.75rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:1px}
-
-.s-dot.active{background:#fff;width:24px;border-radius:10px}
 
 .s-dot.active{background:#fff;width:24px;border-radius:10px}
 
